@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1",
+  "ownership": {"key": "item-reso-item-template-anchor-main"},
+  "slot": {"key": "root", "name": "reso-item-template-anchor", "parent": "Root"},
+  "components": [
+    {"type": "FrooxEngine.ObjectRoot"},
+    {"type": "FrooxEngine.Grabbable"}
+  ]
+}
