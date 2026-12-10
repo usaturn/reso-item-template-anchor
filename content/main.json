@@ -3,7 +3,66 @@
   "ownership": {"key": "item-reso-item-template-anchor-main"},
   "slot": {"key": "root", "name": "reso-item-template-anchor", "parent": "Root"},
   "components": [
-    {"type": "FrooxEngine.ObjectRoot"},
-    {"type": "FrooxEngine.Grabbable"}
+    {"type": "FrooxEngine.ObjectRoot"}
+  ],
+  "children": [
+    {
+      "slot": {"key": "base-marker", "name": "Base marker", "position": [0, 0, 0], "managedFields": []},
+      "components": [
+        {"key": "base-grab", "type": "FrooxEngine.Grabbable", "fields": {"ReparentOnRelease": true, "Scalable": false}},
+        {"key": "base-collider", "type": "FrooxEngine.BoxCollider", "fields": {"Size": [0.16, 0.1, 0.34], "Offset": [0, 0.05, 0.09], "CharacterCollider": false}},
+        {"key": "base-material", "type": "FrooxEngine.UnlitMaterial", "fields": {"TintColor": [0.25, 0.55, 1, 1]}}
+      ],
+      "children": [
+        {
+          "slot": {"key": "base-point", "name": "Point", "position": [0, 0.005, 0]},
+          "components": [
+            {"key": "base-point-mesh", "type": "FrooxEngine.CylinderMesh", "fields": {"Radius": 0.08, "Height": 0.01}},
+            {"key": "base-point-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:base-point-mesh", "Materials": ["$component:base-material"]}}
+          ]
+        },
+        {
+          "slot": {"key": "base-arrow", "name": "Arrow", "position": [0, 0.05, 0.14], "rotation": [0.7071068, 0, 0, 0.7071068]},
+          "components": [
+            {"key": "base-arrow-mesh", "type": "FrooxEngine.ConeMesh", "fields": {"Height": 0.12, "RadiusBase": 0.05, "RadiusTop": 0}},
+            {"key": "base-arrow-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:base-arrow-mesh", "Materials": ["$component:base-material"]}}
+          ]
+        },
+        {
+          "slot": {"key": "apply-button", "name": "Apply button", "position": [0.16, 0.03, 0]},
+          "components": [
+            {"key": "apply-touch", "type": "FrooxEngine.TouchButton"},
+            {"key": "apply-collider", "type": "FrooxEngine.BoxCollider", "fields": {"Size": [0.06, 0.06, 0.06]}},
+            {"key": "apply-mesh", "type": "FrooxEngine.BoxMesh", "fields": {"Size": [0.06, 0.06, 0.06]}},
+            {"key": "apply-material", "type": "FrooxEngine.UnlitMaterial", "fields": {"TintColor": [1, 0.6, 0.1, 1]}},
+            {"key": "apply-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:apply-mesh", "Materials": ["$component:apply-material"]}}
+          ]
+        }
+      ]
+    },
+    {
+      "slot": {"key": "spawn-marker", "name": "Spawn marker", "position": [0, 0, 1], "managedFields": []},
+      "components": [
+        {"key": "spawn-grab", "type": "FrooxEngine.Grabbable", "fields": {"ReparentOnRelease": true, "Scalable": false}},
+        {"key": "spawn-collider", "type": "FrooxEngine.BoxCollider", "fields": {"Size": [0.16, 0.1, 0.34], "Offset": [0, 0.05, 0.09], "CharacterCollider": false}},
+        {"key": "spawn-material", "type": "FrooxEngine.UnlitMaterial", "fields": {"TintColor": [0.3, 0.85, 0.4, 1]}}
+      ],
+      "children": [
+        {
+          "slot": {"key": "spawn-point", "name": "Point", "position": [0, 0.005, 0]},
+          "components": [
+            {"key": "spawn-point-mesh", "type": "FrooxEngine.CylinderMesh", "fields": {"Radius": 0.08, "Height": 0.01}},
+            {"key": "spawn-point-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:spawn-point-mesh", "Materials": ["$component:spawn-material"]}}
+          ]
+        },
+        {
+          "slot": {"key": "spawn-arrow", "name": "Arrow", "position": [0, 0.05, 0.14], "rotation": [0.7071068, 0, 0, 0.7071068]},
+          "components": [
+            {"key": "spawn-arrow-mesh", "type": "FrooxEngine.ConeMesh", "fields": {"Height": 0.12, "RadiusBase": 0.05, "RadiusTop": 0}},
+            {"key": "spawn-arrow-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:spawn-arrow-mesh", "Materials": ["$component:spawn-material"]}}
+          ]
+        }
+      ]
+    }
   ]
 }
