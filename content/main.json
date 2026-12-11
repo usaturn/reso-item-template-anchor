@@ -118,7 +118,7 @@
       "components": [
         {"key": "container-label-text", "type": "FrooxEngine.TextRenderer", "fields": {
           "Font": "$component:label-font", "Materials": ["$component:label-text-material"],
-          "Text": "入れ物｜2 つの目印をまとめるアイテム本体\n青と緑は 1 つずつ掴んで動かす", "Size": 0.35, "Color": [1, 1, 1, 1],
+          "Text": "入れ物｜2 つの目印をまとめるアイテム本体\n全体は上の板を掴んで動かす・保存する\n青と緑は 1 つずつ掴んで動かす", "Size": 0.35, "Color": [1, 1, 1, 1],
           "HorizontalAlign": "Center", "VerticalAlign": "Middle", "ParseRichText": false
         }},
         {"key": "container-label-look", "type": "FrooxEngine.LookAtUser", "fields": {"TargetAtLocalUser": true, "AroundAxis": true, "Axis": [0, 1, 0], "Invert": true}}
