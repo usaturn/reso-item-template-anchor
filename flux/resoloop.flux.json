@@ -23,7 +23,10 @@
         "SavedTool": {"target": "$member:tool-saved-slot.Reference", "mode": "source"},
         "SavedSetter": {"target": "$member:setter-saved-slot.Reference", "mode": "source"},
         "SavedToolPosition": {"target": "$member:tool-saved-position.Value", "mode": "source"},
-        "SavedSetterPosition": {"target": "$member:setter-saved-position.Value", "mode": "source"}
+        "SavedSetterPosition": {"target": "$member:setter-saved-position.Value", "mode": "source"},
+        "SavedToolRotation": {"target": "$member:tool-saved-rotation.Value", "mode": "source"},
+        "SavedSetterRotation": {"target": "$member:setter-saved-rotation.Value", "mode": "source"},
+        "ToolsRotationsSaved": {"target": "$member:tools-rotations-saved.Value", "mode": "source"}
       }
     }
   ]

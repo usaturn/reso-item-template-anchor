@@ -16,6 +16,9 @@ in SavedTool: FrooxEngine.Slot mutable
 in SavedSetter: FrooxEngine.Slot mutable
 in SavedToolPosition: float3 mutable
 in SavedSetterPosition: float3 mutable
+in SavedToolRotation: floatQ mutable
+in SavedSetterRotation: floatQ mutable
+in ToolsRotationsSaved: bool mutable
 where {
     store _noSlot: FrooxEngine.Slot;
 
@@ -80,14 +83,38 @@ where {
         and not IsNull<FrooxEngine.Slot>(Instance=_tool)
         and ObjectEquals<FrooxEngine.Slot>(A=GetParentSlot(Instance=_tool), B=_trpgBase);
 
-    // Preserve each Slot's rotation and the offset between the two controls.
-    // Working in their shared parent's coordinates makes this idempotent.
-    _toolsPoint = GlobalPointToLocal(Instance=_trpgBase, GlobalPoint=GlobalTransform(Instance=ToolsMarker).GlobalPosition);
+    // The white arrow points toward the viewer of the UIX panels. Their
+    // front is local -Z, so the Tool Slot's +Z must point the other way.
+    // Rotate the whole arrangement from its saved pose in the common parent.
+    _toolsLocalPoint = GlobalPointToLocal(Instance=_trpgBase, GlobalPoint=GlobalTransform(Instance=ToolsMarker).GlobalPosition);
+    _markerFacing = Unpack_Float3(GlobalDirectionToLocal(
+        Instance=_trpgBase,
+        GlobalDirection=LocalDirectionToGlobal(Instance=ToolsMarker, LocalDirection=-_forward)
+    ));
+    _markerHeading = Pack_Float3(X=_markerFacing.X, Y=0.0, Z=_markerFacing.Z);
+    _savedFacing = Unpack_Float3(Mul_FloatQ_Float3(A=SavedToolRotation, B=_forward));
+    _savedHeading = Pack_Float3(X=_savedFacing.X, Y=0.0, Z=_savedFacing.Z);
+    _toolsYaw = if Distance_Float3(A=_markerHeading, B=_origin) > 0.001
+        and Distance_Float3(A=_savedHeading, B=_origin) > 0.001
+    then LookRotation_floatQ(Forward=_markerHeading, Up=_up)
+        * InverseRotation_floatQ(Q=LookRotation_floatQ(Forward=_savedHeading, Up=_up))
+    else LookRotation_floatQ(Forward=_forward, Up=_up);
     _toolsMatchRecord = ObjectEquals<FrooxEngine.Slot>(A=SavedSetter, B=_setter)
         and ObjectEquals<FrooxEngine.Slot>(A=SavedTool, B=_tool);
-    _moveTools = impulse {
-        SetLocalPosition(Instance=SavedTool, Position=_toolsPoint);
-        SetLocalPosition(Instance=SavedSetter, Position=_toolsPoint + (SavedSetterPosition - SavedToolPosition));
+    _applyToolsPose = impulse {
+        SetLocalPositionRotation(Instance=SavedTool, Position=_toolsLocalPoint, Rotation=_toolsYaw * SavedToolRotation);
+        SetLocalPositionRotation(
+            Instance=SavedSetter,
+            Position=_toolsLocalPoint + Mul_FloatQ_Float3(A=_toolsYaw, B=SavedSetterPosition - SavedToolPosition),
+            Rotation=_toolsYaw * SavedSetterRotation
+        );
+    };
+    // v1.1 recorded the original positions but left both rotations alone.
+    _moveTools = if ToolsRotationsSaved then _applyToolsPose else impulse {
+        bind _toolRotationWritten = (SavedToolRotation <- LocalTransform(Instance=SavedTool).LocalRotation).OnWritten;
+        bind _setterRotationWritten = (SavedSetterRotation <- LocalTransform(Instance=SavedSetter).LocalRotation).OnWritten;
+        bind _rotationsRecorded = (ToolsRotationsSaved <- true).OnWritten;
+        _applyToolsPose;
     };
     _restoreTools = impulse {
         // The template may already be in storage. Use the saved targets and
@@ -99,11 +126,17 @@ where {
                 and (GetSlotName(Instance=GetParentSlot(Instance=SavedSetter)) == "trpg base 3.0")
                 and ObjectEquals<FrooxEngine.Slot>(A=GetParentSlot(Instance=SavedTool), B=GetParentSlot(Instance=SavedSetter))
             then impulse {
-                SetLocalPosition(Instance=SavedTool, Position=SavedToolPosition);
-                SetLocalPosition(Instance=SavedSetter, Position=SavedSetterPosition);
+                if ToolsRotationsSaved then impulse {
+                    SetLocalPositionRotation(Instance=SavedTool, Position=SavedToolPosition, Rotation=SavedToolRotation);
+                    SetLocalPositionRotation(Instance=SavedSetter, Position=SavedSetterPosition, Rotation=SavedSetterRotation);
+                } else impulse {
+                    SetLocalPosition(Instance=SavedTool, Position=SavedToolPosition);
+                    SetLocalPosition(Instance=SavedSetter, Position=SavedSetterPosition);
+                };
             };
             SavedSetter <- _noSlot;
             SavedTool <- _noSlot;
+            ToolsRotationsSaved <- false;
         };
     };
     _updateTools = impulse {
@@ -112,6 +145,7 @@ where {
                 if IsNull<FrooxEngine.Slot>(Instance=SavedSetter) then impulse {
                     bind _toolPositionWritten = (SavedToolPosition <- LocalTransform(Instance=_tool).LocalPosition).OnWritten;
                     bind _setterPositionWritten = (SavedSetterPosition <- LocalTransform(Instance=_setter).LocalPosition).OnWritten;
+                    bind _rotationRecordReset = (ToolsRotationsSaved <- false).OnWritten;
                     bind _toolWritten = (SavedTool <- _tool).OnWritten;
                     bind _setterWritten = (SavedSetter <- _setter).OnWritten;
                     _moveTools;
