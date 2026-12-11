@@ -97,11 +97,11 @@
               ]
             },
             {
-              "slot": {"key": "apply-status", "name": "Status", "position": [0, 0.42, 0], "managedFields": ["position", "scale"]},
+              "slot": {"key": "apply-status", "name": "Status", "position": [0, 0.47, 0], "managedFields": ["position", "scale"]},
               "components": [
                 {"key": "apply-status-text", "type": "FrooxEngine.TextRenderer", "fields": {
                   "Font": "$component:label-font", "Materials": ["$component:label-text-material"],
-                  "Size": 0.32, "Color": [1, 0.62, 0.52, 1],
+                  "Size": 0.42, "Color": [1, 0.62, 0.52, 1],
                   "HorizontalAlign": "Center", "VerticalAlign": "Middle", "ParseRichText": false
                 }, "initialFields": {"Text": ""}},
                 {"key": "apply-status-look", "type": "FrooxEngine.LookAtUser", "fields": {"TargetAtLocalUser": true, "AroundAxis": true, "Axis": [0, 1, 0], "Invert": true}}
