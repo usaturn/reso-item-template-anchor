@@ -3,6 +3,9 @@
 // original poses once so repeated applies and stowing can restore them.
 // Pressing Apply while the guide is outside the active template first moves
 // the guide into that template, keeping its world pose, and then applies.
+// Hide turns off the guide's visuals and colliders once it is applied; the
+// records and the apply/restore logic keep running while it is hidden.
+// Apply on another guide shows a hidden guide in the same template again.
 module Main
 in Container: FrooxEngine.Slot element
 in BaseMarker: FrooxEngine.Slot element
@@ -22,6 +25,8 @@ in SavedToolRotation: floatQ mutable
 in SavedSetterRotation: floatQ mutable
 in ToolsRotationsSaved: bool mutable
 in ApplyStatus: string mutable
+in HideButton: FrooxEngine.TouchButton element
+in GuideVisible: bool mutable
 where {
     store _noSlot: FrooxEngine.Slot;
 
@@ -241,6 +246,9 @@ where {
     _hasOtherGuide = not IsNull<FrooxEngine.Slot>(Instance=_otherGuide)
         and not ObjectEquals<FrooxEngine.Slot>(A=_otherGuide, B=Container);
 
+    _otherGuideShown = impulse { ApplyStatus <- "このテンプレートのガイドを表示しました\n持ってきたガイドは削除してください"; };
+    _otherGuideKept = impulse { ApplyStatus <- "このテンプレートには別の配置ガイドがあります"; };
+
     _attachAndApply = impulse {
         if _isOut then _apply
         // A held guide is under the user's hand. Moving it would take it out
@@ -251,11 +259,25 @@ where {
             if _templateCount == 0 then ApplyStatus <- "取り出し中のテンプレートが見つかりません"
             else if _templateCount > 1 then ApplyStatus <- "取り出し中のテンプレートが複数あります\nインスペクターでテンプレートの直下に置いてください"
             else if not _targetAligned then ApplyStatus <- "TRPG base が移動・回転しているため反映できません"
-            else if _hasOtherGuide then ApplyStatus <- "このテンプレートには別の配置ガイドがあります"
+            // Show the guide that is already there, for instance one that was
+            // hidden. Guides before v1.4.0 have no such variable.
+            else if _hasOtherGuide then WriteDynamicValueVariable<bool>(
+                Target=_otherGuide, Path="TemplatePlacementGuide/Visible", Value=true,
+                OnSuccess=_otherGuideShown, OnNotFound=_otherGuideKept, OnFailed=_otherGuideKept
+            )
             else SetParent(Instance=Container, NewParent=_targetTemplate, PreserveGlobalPosition=true, Next=impulse {
                 if _isOut then _apply else ApplyStatus <- "テンプレートへ移動できませんでした";
             });
         };
+    };
+
+    // Hide only a guide applied in the active template. A guide hidden
+    // anywhere else could not be found and shown again.
+    _hide = impulse {
+        if _isOut then impulse {
+            GuideVisible <- false;
+            if not (ApplyStatus == "") then ApplyStatus <- "";
+        } else ApplyStatus <- "先に「反映」を押してください";
     };
 
     DynamicImpulseReceiver(Tag="Trigger.onTemplateActivated", OnTriggered=_apply);
@@ -263,6 +285,8 @@ where {
     ButtonEvents(Button=asDrivenGlobal(_button), Pressed=_attachAndApply);
     _toolsButton = as<FrooxEngine.IButton>(ToolsButton);
     ButtonEvents(Button=asDrivenGlobal(_toolsButton), Pressed=_applyToolsOnly);
+    _hideButton = as<FrooxEngine.IButton>(HideButton);
+    ButtonEvents(Button=asDrivenGlobal(_hideButton), Pressed=_hide);
     OnDeactivated(OnlyHost=true, Trigger=impulse {
         _restoreSpawn;
         _restoreTools;
