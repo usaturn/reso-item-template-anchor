@@ -1,6 +1,8 @@
 // Activation and Apply place the template and its optional spawn and tools.
 // The tools button can move the TRPG controls independently. Record the
 // original poses once so repeated applies and stowing can restore them.
+// Pressing Apply while the guide is outside the active template first moves
+// the guide into that template, keeping its world pose, and then applies.
 module Main
 in Container: FrooxEngine.Slot element
 in BaseMarker: FrooxEngine.Slot element
@@ -19,12 +21,17 @@ in SavedSetterPosition: float3 mutable
 in SavedToolRotation: floatQ mutable
 in SavedSetterRotation: floatQ mutable
 in ToolsRotationsSaved: bool mutable
+in ApplyStatus: string mutable
 where {
     store _noSlot: FrooxEngine.Slot;
 
     _origin = Pack_Float3(X=0.0, Y=0.0, Z=0.0);
     _forward = Pack_Float3(X=0.0, Y=0.0, Z=1.0);
     _up = Pack_Float3(X=0.0, Y=1.0, Z=0.0);
+
+    // TRPG base Slots carry a version suffix ("trpg base 3.0") that may
+    // change, so match the prefix.
+    _trpgBasePrefix = "trpg base";
 
     _root = GetParentSlot(Instance=Container);
     _holder = GetParentSlot(Instance=_root);
@@ -79,7 +86,7 @@ where {
     _trpgBase = GetParentSlot(Instance=_setter);
     _tool = FindChildByName(Instance=_trpgBase, Name="Tool", MatchSubstring=false, IgnoreCase=false, SearchDepth=0);
     _hasTools = (GetSlotName(Instance=_setter) == "TRPG Template Setter")
-        and (GetSlotName(Instance=_trpgBase) == "trpg base 3.0")
+        and StartsWith(Str=GetSlotName(Instance=_trpgBase), Substring=_trpgBasePrefix)
         and not IsNull<FrooxEngine.Slot>(Instance=_tool)
         and ObjectEquals<FrooxEngine.Slot>(A=GetParentSlot(Instance=_tool), B=_trpgBase);
 
@@ -123,7 +130,7 @@ where {
             if not IsNull<FrooxEngine.Slot>(Instance=SavedTool)
                 and (GetSlotName(Instance=SavedTool) == "Tool")
                 and (GetSlotName(Instance=SavedSetter) == "TRPG Template Setter")
-                and (GetSlotName(Instance=GetParentSlot(Instance=SavedSetter)) == "trpg base 3.0")
+                and StartsWith(Str=GetSlotName(Instance=GetParentSlot(Instance=SavedSetter)), Substring=_trpgBasePrefix)
                 and ObjectEquals<FrooxEngine.Slot>(A=GetParentSlot(Instance=SavedTool), B=GetParentSlot(Instance=SavedSetter))
             then impulse {
                 if ToolsRotationsSaved then impulse {
@@ -171,14 +178,89 @@ where {
                     );
                     _updateSpawn;
                     _updateTools;
+                    // A reason left by an earlier failed press, possibly saved
+                    // with the template, no longer applies.
+                    if not (ApplyStatus == "") then ApplyStatus <- "";
                 };
             };
         };
     };
 
+    // Only the Apply button moves the guide. Activation keeps using _apply,
+    // because the guide is already inside the template that was taken out.
+    // Look for the active template under every Root child named "trpg base"
+    // or "trpg base <version>": TRPG Template Setter / activeTemplateContainer
+    // / <template>. The template name is free. A world may hold several
+    // same-named TRPG base Slots, so count the active templates and move the
+    // guide only when exactly one exists.
+    local _baseIndex: int;
+    local _childIndex: int;
+    local _templateCount: int;
+    local _targetTemplate: FrooxEngine.Slot;
+
+    _world = RootSlot();
+    _scanBase = GetChild(Instance=_world, ChildIndex=_baseIndex);
+    _scanSetter = FindChildByName(Instance=_scanBase, Name="TRPG Template Setter", MatchSubstring=false, IgnoreCase=false, SearchDepth=0);
+    _scanContainer = FindChildByName(Instance=_scanSetter, Name="activeTemplateContainer", MatchSubstring=false, IgnoreCase=false, SearchDepth=0);
+    _scanTemplate = GetChild(Instance=_scanContainer, ChildIndex=_childIndex);
+    _findTemplates = impulse {
+        _templateCount <- 0;
+        _targetTemplate <- _noSlot;
+        _baseIndex <- 0;
+        while _baseIndex < ChildrenCount(Instance=_world) do impulse {
+            if StartsWith(Str=GetSlotName(Instance=_scanBase), Substring=_trpgBasePrefix)
+                and not IsNull<FrooxEngine.Slot>(Instance=_scanContainer)
+                and ObjectEquals<FrooxEngine.Slot>(A=GetParentSlot(Instance=_scanSetter), B=_scanBase)
+                and ObjectEquals<FrooxEngine.Slot>(A=GetParentSlot(Instance=_scanContainer), B=_scanSetter)
+            then impulse {
+                _childIndex <- 0;
+                while _childIndex < ChildrenCount(Instance=_scanContainer) do impulse {
+                    // Skip inactive children and the guide itself, which may
+                    // have been dropped straight into the container.
+                    if GetSlotActive(Instance=_scanTemplate)
+                        and not IsChildOf(Instance=_scanTemplate, Other=Container, IncludeSelf=true)
+                    then impulse {
+                        _templateCount <- _templateCount + 1;
+                        _targetTemplate <- _scanTemplate;
+                    };
+                    _childIndex <- _childIndex + 1;
+                };
+            };
+            _baseIndex <- _baseIndex + 1;
+        };
+    };
+
+    // The same pose test as _isOut, for the container that would become the
+    // guide's holder, so a refused move leaves the guide where it is.
+    _targetHolder = GetParentSlot(Instance=_targetTemplate);
+    _targetAligned = (Distance_Float3(A=GlobalTransform(Instance=_targetHolder).GlobalPosition, B=_origin) < 0.001)
+        and (Distance_Float3(A=LocalDirectionToGlobal(Instance=_targetHolder, LocalDirection=_forward), B=_forward) < 0.001)
+        and (Distance_Float3(A=LocalDirectionToGlobal(Instance=_targetHolder, LocalDirection=_up), B=_up) < 0.001);
+    // Another copy of this guide directly under the template would apply too.
+    _otherGuide = FindChildByName(Instance=_targetTemplate, Name="TRPG テンプレート配置ガイド", MatchSubstring=true, IgnoreCase=false, SearchDepth=0);
+    _hasOtherGuide = not IsNull<FrooxEngine.Slot>(Instance=_otherGuide)
+        and not ObjectEquals<FrooxEngine.Slot>(A=_otherGuide, B=Container);
+
+    _attachAndApply = impulse {
+        if _isOut then _apply
+        // A held guide is under the user's hand. Moving it would take it out
+        // of the hand.
+        else if not IsNull<User>(Instance=GetActiveUser(Instance=Container)) then ApplyStatus <- "ガイドから手を離してから押してください"
+        else impulse {
+            _findTemplates;
+            if _templateCount == 0 then ApplyStatus <- "取り出し中のテンプレートが見つかりません"
+            else if _templateCount > 1 then ApplyStatus <- "取り出し中のテンプレートが複数あります\nインスペクターでテンプレートの直下に置いてください"
+            else if not _targetAligned then ApplyStatus <- "TRPG base が移動・回転しているため反映できません"
+            else if _hasOtherGuide then ApplyStatus <- "このテンプレートには別の配置ガイドがあります"
+            else SetParent(Instance=Container, NewParent=_targetTemplate, PreserveGlobalPosition=true, Next=impulse {
+                if _isOut then _apply else ApplyStatus <- "テンプレートへ移動できませんでした";
+            });
+        };
+    };
+
     DynamicImpulseReceiver(Tag="Trigger.onTemplateActivated", OnTriggered=_apply);
     _button = as<FrooxEngine.IButton>(ApplyButton);
-    ButtonEvents(Button=asDrivenGlobal(_button), Pressed=_apply);
+    ButtonEvents(Button=asDrivenGlobal(_button), Pressed=_attachAndApply);
     _toolsButton = as<FrooxEngine.IButton>(ToolsButton);
     ButtonEvents(Button=asDrivenGlobal(_toolsButton), Pressed=_applyToolsOnly);
     OnDeactivated(OnlyHost=true, Trigger=impulse {
