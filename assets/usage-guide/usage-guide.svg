@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000"
      lang="ja" font-family="IPAPGothic" fill="#f6f9fc">
-  <title>TRPG テンプレート配置ガイド v1.0.0</title>
-  <desc>テンプレートの配置基準と参加者の出現位置を設定する手順</desc>
+  <title>TRPG テンプレート配置ガイド v1.1.0</title>
+  <desc>テンプレートの配置、参加者の出現位置、TRPG ツールの位置を設定する手順</desc>
   <defs>
     <linearGradient id="panel" x2="1" y2="1" gradientUnits="objectBoundingBox">
       <stop offset="0" stop-color="#142333"/>
@@ -26,49 +26,57 @@
     <rect x="72" y="56" width="10" height="38" rx="5" fill="#68caff"/>
     <text x="101" y="87" font-size="35" fill="#a5d8f3">TRPG base 3.0 対応</text>
     <rect x="1360" y="52" width="168" height="50" rx="25" fill="#23425b" stroke="#5c9abe" stroke-width="1.5"/>
-    <text x="1444" y="86" text-anchor="middle" font-size="31" fill="#e1f4ff">v1.0.0</text>
+    <text x="1444" y="86" text-anchor="middle" font-size="31" fill="#e1f4ff">v1.1.0</text>
     <text x="69" y="177" font-size="83" font-weight="bold">テンプレート配置ガイド</text>
   </g>
 
   <g id="controls">
-    <rect x="72" y="252" width="456" height="235" rx="20" fill="#142b40" stroke="#44749c" stroke-width="2"/>
-    <rect x="572" y="252" width="456" height="235" rx="20" fill="#132e31" stroke="#407e73" stroke-width="2"/>
-    <rect x="1072" y="252" width="456" height="235" rx="20" fill="#322719" stroke="#88612e" stroke-width="2"/>
-    <rect x="72" y="252" width="1456" height="235" rx="20" fill="url(#grid)" opacity="0.24"/>
-    <use href="#marker" x="164" y="368" color="#68caff"/>
-    <use href="#marker" x="664" y="368" color="#68edbe"/>
-    <rect x="1112" y="326" width="104" height="94" rx="14" fill="#0b141e"/>
-    <rect x="1121" y="322" width="86" height="70" rx="10" fill="#ffc16e"/>
-    <path d="M1141 355L1158 370L1187 342" fill="none" stroke="#24170a" stroke-width="8"
+    <rect x="72" y="252" width="346" height="178" rx="20" fill="#142b40" stroke="#44749c" stroke-width="2"/>
+    <rect x="442" y="252" width="346" height="178" rx="20" fill="#132e31" stroke="#407e73" stroke-width="2"/>
+    <rect x="812" y="252" width="346" height="178" rx="20" fill="#2b2140" stroke="#785da2" stroke-width="2"/>
+    <rect x="1182" y="252" width="346" height="178" rx="20" fill="#322719" stroke="#88612e" stroke-width="2"/>
+    <rect x="72" y="252" width="1456" height="178" rx="20" fill="url(#grid)" opacity="0.24"/>
+    <use href="#marker" transform="translate(131 342) scale(0.61)" color="#68caff"/>
+    <use href="#marker" transform="translate(501 342) scale(0.61)" color="#68edbe"/>
+    <rect x="836" y="309" width="70" height="70" rx="7" fill="#101521"/>
+    <rect x="841" y="307" width="60" height="60" rx="5" fill="#c29eff"/>
+    <rect x="1206" y="313" width="72" height="58" rx="9" fill="#0b141e"/>
+    <rect x="1212" y="310" width="60" height="44" rx="7" fill="#ffc16e"/>
+    <path d="M1226 331L1237 341L1257 322" fill="none" stroke="#24170a" stroke-width="5"
           stroke-linecap="round" stroke-linejoin="round"/>
-    <g font-size="48" font-weight="bold">
-      <text x="254" y="353" fill="#a2ddff">配置基準</text>
-      <text x="754" y="353" fill="#a2f4d9">スポーン</text>
-      <text x="1248" y="353" fill="#ffda9a">反映</text>
+    <g font-size="38" font-weight="bold">
+      <text x="185" y="332" fill="#a2ddff">配置基準</text>
+      <text x="555" y="332" fill="#a2f4d9">スポーン</text>
+      <text x="923" y="332" fill="#decaff">TRPG ツール</text>
+      <text x="1294" y="332" fill="#ffda9a">反映</text>
     </g>
-    <g font-size="30" fill="#d9e5ee">
-      <text x="254" y="401">床の基準点と正面</text>
-      <text x="754" y="401">出現位置と向き</text>
-      <text x="1248" y="401">調整した位置を適用</text>
+    <g font-size="26" fill="#d9e5ee">
+      <text x="185" y="374">床の基準点と正面</text>
+      <text x="555" y="374">出現位置と向き</text>
+      <text x="923" y="374">ツールの移動先</text>
+      <text x="1294" y="374">調整した位置を適用</text>
     </g>
   </g>
 
   <g id="steps">
-    <text x="72" y="551" font-size="43" font-weight="bold">使い方</text>
-    <path d="M225 538H1528" stroke="#31475c" stroke-width="2"/>
-    <path d="M72 649H1528M72 731H1528" stroke="#31475c" stroke-width="2"/>
+    <text x="72" y="492" font-size="43" font-weight="bold">使い方</text>
+    <path d="M225 479H1528" stroke="#31475c" stroke-width="2"/>
+    <path d="M72 573H1528M72 649H1528M72 725H1528" stroke="#31475c" stroke-width="2"/>
     <g text-anchor="middle" font-size="29" font-weight="bold" fill="#a5d8f3">
-      <circle cx="96" cy="609" r="24" fill="#243c51"/>
-      <text x="96" y="619">1</text>
-      <circle cx="96" cy="691" r="24" fill="#243c51"/>
-      <text x="96" y="701">2</text>
-      <circle cx="96" cy="773" r="24" fill="#243c51"/>
-      <text x="96" y="783">3</text>
+      <circle cx="96" cy="535" r="24" fill="#243c51"/>
+      <text x="96" y="545">1</text>
+      <circle cx="96" cy="611" r="24" fill="#243c51"/>
+      <text x="96" y="621">2</text>
+      <circle cx="96" cy="687" r="24" fill="#243c51"/>
+      <text x="96" y="697">3</text>
+      <circle cx="96" cy="763" r="24" fill="#493466"/>
+      <text x="96" y="773" fill="#decaff">4</text>
     </g>
     <g font-size="39">
-      <text x="145" y="623">インスペクターで、本体をテンプレートの root 直下に置く</text>
-      <text x="145" y="705">円盤を個別に掴んで移動し、白い矢印を正面に向ける</text>
-      <text x="145" y="787">円盤を離して「反映」を押し、テンプレートを保存する</text>
+      <text x="145" y="549">インスペクターで、本体をテンプレートの root 直下に置く</text>
+      <text x="145" y="625">青を下段の床、緑を出現位置に置き、白い矢印を正面に向ける</text>
+      <text x="145" y="701">目印を離して「反映」を押す</text>
+      <text x="145" y="777" fill="#decaff">ツールも動かす場合は、紫を置いて「ツールを移動」を押す</text>
     </g>
   </g>
 
@@ -77,7 +85,7 @@
     <path d="M655 854V918" stroke="#466279" stroke-width="2"/>
     <text x="104" y="875" font-size="34" font-weight="bold" fill="#bce7ff">本体を動かす・保存する</text>
     <text x="104" y="915" font-size="29">この説明板を掴む</text>
-    <text x="691" y="875" font-size="32">収納すると、スポーンは元の位置と向きに戻る</text>
-    <text x="691" y="915" font-size="29" fill="#c4d6e5">スポーンを移動しない場合は、緑の Slot を無効にして反映</text>
+    <text x="691" y="875" font-size="32">設定後にテンプレートを保存する</text>
+    <text x="691" y="915" font-size="29" fill="#c4d6e5">収納すると、スポーンと TRPG ツールは元に戻る</text>
   </g>
 </svg>

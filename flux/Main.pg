@@ -1,9 +1,6 @@
-// Taking out the template places it from the base marker. Press Apply to
-// repeat placement after adjusting the markers. Disabling the spawn marker
-// and applying, or stowing the template, restores the previous spawn pose.
-// SavedSpawn is the record flag as well as the restore target: an empty
-// reference means there is no record. Loading the item in another world
-// clears this external reference, so the old position and rotation are ignored.
+// Activation and Apply place the template and its optional spawn and tools.
+// The tools button can move the TRPG controls independently. Record the
+// original poses once so repeated applies and stowing can restore them.
 module Main
 in Container: FrooxEngine.Slot element
 in BaseMarker: FrooxEngine.Slot element
@@ -12,6 +9,13 @@ in ApplyButton: FrooxEngine.TouchButton element
 in SavedPosition: float3 mutable
 in SavedRotation: floatQ mutable
 in SavedSpawn: FrooxEngine.Slot mutable
+in ToolsMarker: FrooxEngine.Slot element
+in ToolsButton: FrooxEngine.TouchButton element
+in ToolsConfigured: bool mutable
+in SavedTool: FrooxEngine.Slot mutable
+in SavedSetter: FrooxEngine.Slot mutable
+in SavedToolPosition: float3 mutable
+in SavedSetterPosition: float3 mutable
 where {
     store _noSlot: FrooxEngine.Slot;
 
@@ -40,13 +44,13 @@ where {
     _spawn = FindChildByName(Instance=RootSlot(), Name="SpawnArea", MatchSubstring=false, IgnoreCase=false, SearchDepth=0);
     _spawnTransform = GlobalTransform(Instance=_spawn);
     _spawnForward = Unpack_Float3(LocalDirectionToGlobal(Instance=SpawnMarker, LocalDirection=_forward));
-    _restore = impulse {
+    _restoreSpawn = impulse {
         if not IsNull<FrooxEngine.Slot>(Instance=SavedSpawn) then impulse {
             SetGlobalPositionRotation(Instance=SavedSpawn, Position=SavedPosition, Rotation=SavedRotation);
             SavedSpawn <- _noSlot;
         };
     };
-    _move = impulse {
+    _moveSpawn = impulse {
         SetGlobalPositionRotation(
             Instance=_spawn,
             Position=GlobalTransform(Instance=SpawnMarker).GlobalPosition,
@@ -60,10 +64,66 @@ where {
                     bind _positionWritten = (SavedPosition <- _spawnTransform.GlobalPosition).OnWritten;
                     bind _rotationWritten = (SavedRotation <- _spawnTransform.GlobalRotation).OnWritten;
                     bind _spawnWritten = (SavedSpawn <- _spawn).OnWritten;
-                    _move;
-                } else _move;
+                    _moveSpawn;
+                } else _moveSpawn;
             };
-        } else _restore;
+        } else _restoreSpawn;
+    };
+
+    // Resolve Tool from the Setter that owns this active template. Several
+    // same-named TRPG base Slots can exist in the world.
+    _setter = GetParentSlot(Instance=_holder);
+    _trpgBase = GetParentSlot(Instance=_setter);
+    _tool = FindChildByName(Instance=_trpgBase, Name="Tool", MatchSubstring=false, IgnoreCase=false, SearchDepth=0);
+    _hasTools = (GetSlotName(Instance=_setter) == "TRPG Template Setter")
+        and (GetSlotName(Instance=_trpgBase) == "trpg base 3.0")
+        and not IsNull<FrooxEngine.Slot>(Instance=_tool)
+        and ObjectEquals<FrooxEngine.Slot>(A=GetParentSlot(Instance=_tool), B=_trpgBase);
+
+    // Preserve each Slot's rotation and the offset between the two controls.
+    // Working in their shared parent's coordinates makes this idempotent.
+    _toolsPoint = GlobalPointToLocal(Instance=_trpgBase, GlobalPoint=GlobalTransform(Instance=ToolsMarker).GlobalPosition);
+    _toolsMatchRecord = ObjectEquals<FrooxEngine.Slot>(A=SavedSetter, B=_setter)
+        and ObjectEquals<FrooxEngine.Slot>(A=SavedTool, B=_tool);
+    _moveTools = impulse {
+        SetLocalPosition(Instance=SavedTool, Position=_toolsPoint);
+        SetLocalPosition(Instance=SavedSetter, Position=_toolsPoint + (SavedSetterPosition - SavedToolPosition));
+    };
+    _restoreTools = impulse {
+        // The template may already be in storage. Use the saved targets and
+        // verify that the two Slots still belong to the same control group.
+        if not IsNull<FrooxEngine.Slot>(Instance=SavedSetter) then impulse {
+            if not IsNull<FrooxEngine.Slot>(Instance=SavedTool)
+                and (GetSlotName(Instance=SavedTool) == "Tool")
+                and (GetSlotName(Instance=SavedSetter) == "TRPG Template Setter")
+                and (GetSlotName(Instance=GetParentSlot(Instance=SavedSetter)) == "trpg base 3.0")
+                and ObjectEquals<FrooxEngine.Slot>(A=GetParentSlot(Instance=SavedTool), B=GetParentSlot(Instance=SavedSetter))
+            then impulse {
+                SetLocalPosition(Instance=SavedTool, Position=SavedToolPosition);
+                SetLocalPosition(Instance=SavedSetter, Position=SavedSetterPosition);
+            };
+            SavedSetter <- _noSlot;
+            SavedTool <- _noSlot;
+        };
+    };
+    _updateTools = impulse {
+        if ToolsConfigured and GetSlotActiveSelf(Instance=ToolsMarker) then impulse {
+            if _hasTools then impulse {
+                if IsNull<FrooxEngine.Slot>(Instance=SavedSetter) then impulse {
+                    bind _toolPositionWritten = (SavedToolPosition <- LocalTransform(Instance=_tool).LocalPosition).OnWritten;
+                    bind _setterPositionWritten = (SavedSetterPosition <- LocalTransform(Instance=_setter).LocalPosition).OnWritten;
+                    bind _toolWritten = (SavedTool <- _tool).OnWritten;
+                    bind _setterWritten = (SavedSetter <- _setter).OnWritten;
+                    _moveTools;
+                } else if _toolsMatchRecord then _moveTools;
+            };
+        } else _restoreTools;
+    };
+    _applyToolsOnly = impulse {
+        if _isOut and _hasTools then impulse {
+            bind _configuredWritten = (ToolsConfigured <- true).OnWritten;
+            _updateTools;
+        };
     };
 
     _apply = impulse {
@@ -76,6 +136,7 @@ where {
                         Rotation=_placementRotation
                     );
                     _updateSpawn;
+                    _updateTools;
                 };
             };
         };
@@ -84,5 +145,10 @@ where {
     DynamicImpulseReceiver(Tag="Trigger.onTemplateActivated", OnTriggered=_apply);
     _button = as<FrooxEngine.IButton>(ApplyButton);
     ButtonEvents(Button=asDrivenGlobal(_button), Pressed=_apply);
-    OnDeactivated(OnlyHost=true, Trigger=_restore);
+    _toolsButton = as<FrooxEngine.IButton>(ToolsButton);
+    ButtonEvents(Button=asDrivenGlobal(_toolsButton), Pressed=_applyToolsOnly);
+    OnDeactivated(OnlyHost=true, Trigger=impulse {
+        _restoreSpawn;
+        _restoreTools;
+    });
 }
