@@ -1,4 +1,88 @@
+// Taking out the template places it from the base marker. Press Apply to
+// repeat placement after adjusting the markers. Disabling the spawn marker
+// and applying, or stowing the template, restores the previous spawn pose.
+// SavedSpawn is the record flag as well as the restore target: an empty
+// reference means there is no record. Loading the item in another world
+// clears this external reference, so the old position and rotation are ignored.
 module Main
+in Container: FrooxEngine.Slot element
+in BaseMarker: FrooxEngine.Slot element
+in SpawnMarker: FrooxEngine.Slot element
+in ApplyButton: FrooxEngine.TouchButton element
+in SavedPosition: float3 mutable
+in SavedRotation: floatQ mutable
+in SavedSpawn: FrooxEngine.Slot mutable
 where {
-    "Hello from resoloop!"->display
+    store _noSlot: FrooxEngine.Slot;
+
+    _origin = Pack_Float3(X=0.0, Y=0.0, Z=0.0);
+    _forward = Pack_Float3(X=0.0, Y=0.0, Z=1.0);
+    _up = Pack_Float3(X=0.0, Y=1.0, Z=0.0);
+
+    _root = GetParentSlot(Instance=Container);
+    _holder = GetParentSlot(Instance=_root);
+    _isOut = (GetSlotName(Instance=_holder) == "activeTemplateContainer")
+        and (Distance_Float3(A=GlobalTransform(Instance=_holder).GlobalPosition, B=_origin) < 0.001)
+        and (Distance_Float3(A=LocalDirectionToGlobal(Instance=_holder, LocalDirection=_forward), B=_forward) < 0.001)
+        and (Distance_Float3(A=LocalDirectionToGlobal(Instance=_holder, LocalDirection=_up), B=_up) < 0.001);
+
+    // Solve from the marker's pose relative to the template, not by adding
+    // an offset to the template's current placement.
+    _basePoint = GlobalPointToLocal(Instance=_root, GlobalPoint=GlobalTransform(Instance=BaseMarker).GlobalPosition);
+    _baseForward = Unpack_Float3(GlobalDirectionToLocal(
+        Instance=_root,
+        GlobalDirection=LocalDirectionToGlobal(Instance=BaseMarker, LocalDirection=_forward)
+    ));
+    _placementRotation = InverseRotation_floatQ(Q=LookRotation_floatQ(
+        Forward=Pack_Float3(X=_baseForward.X, Y=0.0, Z=_baseForward.Z), Up=_up
+    ));
+
+    _spawn = FindChildByName(Instance=RootSlot(), Name="SpawnArea", MatchSubstring=false, IgnoreCase=false, SearchDepth=0);
+    _spawnTransform = GlobalTransform(Instance=_spawn);
+    _spawnForward = Unpack_Float3(LocalDirectionToGlobal(Instance=SpawnMarker, LocalDirection=_forward));
+    _restore = impulse {
+        if not IsNull<FrooxEngine.Slot>(Instance=SavedSpawn) then impulse {
+            SetGlobalPositionRotation(Instance=SavedSpawn, Position=SavedPosition, Rotation=SavedRotation);
+            SavedSpawn <- _noSlot;
+        };
+    };
+    _move = impulse {
+        SetGlobalPositionRotation(
+            Instance=_spawn,
+            Position=GlobalTransform(Instance=SpawnMarker).GlobalPosition,
+            Rotation=LookRotation_floatQ(Forward=Pack_Float3(X=_spawnForward.X, Y=0.0, Z=_spawnForward.Z), Up=_up)
+        );
+    };
+    _updateSpawn = impulse {
+        if GetSlotActiveSelf(Instance=SpawnMarker) then impulse {
+            if not IsNull<FrooxEngine.Slot>(Instance=_spawn) then impulse {
+                if IsNull<FrooxEngine.Slot>(Instance=SavedSpawn) then impulse {
+                    bind _positionWritten = (SavedPosition <- _spawnTransform.GlobalPosition).OnWritten;
+                    bind _rotationWritten = (SavedRotation <- _spawnTransform.GlobalRotation).OnWritten;
+                    bind _spawnWritten = (SavedSpawn <- _spawn).OnWritten;
+                    _move;
+                } else _move;
+            };
+        } else _restore;
+    };
+
+    _apply = impulse {
+        if not IsNull<FrooxEngine.Slot>(Instance=_root) then impulse {
+            if not IsNull<FrooxEngine.Slot>(Instance=_holder) then impulse {
+                if _isOut then impulse {
+                    SetLocalPositionRotation(
+                        Instance=_root,
+                        Position=-Mul_FloatQ_Float3(A=_placementRotation, B=_basePoint),
+                        Rotation=_placementRotation
+                    );
+                    _updateSpawn;
+                };
+            };
+        };
+    };
+
+    DynamicImpulseReceiver(Tag="Trigger.onTemplateActivated", OnTriggered=_apply);
+    _button = as<FrooxEngine.IButton>(ApplyButton);
+    ButtonEvents(Button=asDrivenGlobal(_button), Pressed=_apply);
+    OnDeactivated(OnlyHost=true, Trigger=_restore);
 }
