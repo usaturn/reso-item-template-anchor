@@ -1,96 +1,83 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000"
-     lang="ja" font-family="IPAPGothic" fill="#f5f8fc">
-  <title>テンプレートの配置とスポーンを決めるアイテム</title>
+     lang="ja" font-family="IPAPGothic" fill="#f6f9fc">
+  <title>TRPG テンプレート配置ガイド v1.0.0</title>
+  <desc>テンプレートの配置基準と参加者の出現位置を設定する手順</desc>
   <defs>
-    <pattern id="floor" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M0 32V0H32" fill="none" stroke="#334254" stroke-width="1.3"/>
+    <linearGradient id="panel" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#142333"/>
+      <stop offset="1" stop-color="#0a121e"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 40V0H40" fill="none" stroke="#334b60" stroke-width="1.5"/>
     </pattern>
-    <path id="arrow" d="M0 -29L21 -2H9V24H-9V-2H-21Z"
-          fill="#ffffff" stroke="#192b41" stroke-width="2.5" stroke-linejoin="round"/>
+    <g id="marker">
+      <circle cy="8" r="68" fill="#060d16"/>
+      <circle r="67" fill="#101e2c" stroke="currentColor" stroke-width="8"/>
+      <circle r="53" fill="none" stroke="#4b687d" stroke-width="1.5" stroke-dasharray="3 5"/>
+      <path d="M0 -37L35 -1H12V30H-12V-1H-35Z" fill="#f6f9fc"/>
+    </g>
   </defs>
-  <rect width="1600" height="1000" fill="#18222e"/>
+
+  <rect width="1600" height="1000" fill="#0a121e"/>
+  <rect x="24" y="24" width="1552" height="952" rx="26" fill="url(#panel)" stroke="#31475c" stroke-width="2"/>
+  <path d="M26 220H1574" stroke="#31475c" stroke-width="2"/>
 
   <g id="header">
-    <text x="45" y="51" font-size="38" fill="#cedbe8">TRPG base 3.0 のテンプレート用</text>
-    <path d="M616 37H1557" stroke="#465765" stroke-width="2"/>
-    <text x="42" y="126" font-size="75" fill="#ffffff" stroke="#ffffff" stroke-width="1.7"
-          stroke-linejoin="round">テンプレートの配置とスポーンを決めるアイテム</text>
+    <rect x="72" y="56" width="10" height="38" rx="5" fill="#68caff"/>
+    <text x="101" y="87" font-size="35" fill="#a5d8f3">TRPG base 3.0 対応</text>
+    <rect x="1360" y="52" width="168" height="50" rx="25" fill="#23425b" stroke="#5c9abe" stroke-width="1.5"/>
+    <text x="1444" y="86" text-anchor="middle" font-size="31" fill="#e1f4ff">v1.0.0</text>
+    <text x="69" y="177" font-size="83" font-weight="bold">テンプレート配置ガイド</text>
   </g>
 
-  <g id="diagram">
-    <rect x="42" y="146" width="1516" height="124" rx="12" fill="#202f3f"/>
-    <rect x="42" y="146" width="1516" height="124" rx="12" fill="url(#floor)" stroke="#445668" stroke-width="2"/>
-    <path d="M58 175V161H72 M1528 161H1542V175 M58 241V255H72 M1528 255H1542V241"
-          fill="none" stroke="#718499" stroke-width="2"/>
-    <g font-size="42">
-      <path d="M422 208H463 M589 208H621 M1110 208H1143"
-            fill="none" stroke="#a5b5c6" stroke-width="3" stroke-linejoin="round"/>
-      <text x="78" y="222">床の基準点と正面</text>
-      <circle cx="505" cy="208" r="44" fill="#408cff"/>
-      <use href="#arrow" x="505" y="208"/>
-      <rect x="557" y="191" width="34" height="34" fill="#ff991a"/>
-      <text x="633" y="222">反映</text>
-      <circle cx="1068" cy="208" r="44" fill="#4dd966"/>
-      <use href="#arrow" x="1068" y="208"/>
-      <text x="1154" y="222">出現する位置と向き</text>
+  <g id="controls">
+    <rect x="72" y="252" width="456" height="235" rx="20" fill="#142b40" stroke="#44749c" stroke-width="2"/>
+    <rect x="572" y="252" width="456" height="235" rx="20" fill="#132e31" stroke="#407e73" stroke-width="2"/>
+    <rect x="1072" y="252" width="456" height="235" rx="20" fill="#322719" stroke="#88612e" stroke-width="2"/>
+    <rect x="72" y="252" width="1456" height="235" rx="20" fill="url(#grid)" opacity="0.24"/>
+    <use href="#marker" x="164" y="368" color="#68caff"/>
+    <use href="#marker" x="664" y="368" color="#68edbe"/>
+    <rect x="1112" y="326" width="104" height="94" rx="14" fill="#0b141e"/>
+    <rect x="1121" y="322" width="86" height="70" rx="10" fill="#ffc16e"/>
+    <path d="M1141 355L1158 370L1187 342" fill="none" stroke="#24170a" stroke-width="8"
+          stroke-linecap="round" stroke-linejoin="round"/>
+    <g font-size="48" font-weight="bold">
+      <text x="254" y="353" fill="#a2ddff">配置基準</text>
+      <text x="754" y="353" fill="#a2f4d9">スポーン</text>
+      <text x="1248" y="353" fill="#ffda9a">反映</text>
+    </g>
+    <g font-size="30" fill="#d9e5ee">
+      <text x="254" y="401">床の基準点と正面</text>
+      <text x="754" y="401">出現位置と向き</text>
+      <text x="1248" y="401">調整した位置を適用</text>
     </g>
   </g>
 
   <g id="steps">
-    <path d="M44 370H1556 M44 461H1556 M44 552H1556 M44 643H1556"
-          fill="none" stroke="#394958" stroke-width="2"/>
-    <g fill="#2e3e4e">
-      <rect x="45" y="303" width="48" height="48" rx="10"/>
-      <rect x="45" y="394" width="48" height="48" rx="10"/>
-      <rect x="45" y="485" width="48" height="48" rx="10"/>
-      <rect x="45" y="576" width="48" height="48" rx="10"/>
-      <rect x="45" y="650" width="48" height="48" rx="10"/>
+    <text x="72" y="551" font-size="43" font-weight="bold">使い方</text>
+    <path d="M225 538H1528" stroke="#31475c" stroke-width="2"/>
+    <path d="M72 649H1528M72 731H1528" stroke="#31475c" stroke-width="2"/>
+    <g text-anchor="middle" font-size="29" font-weight="bold" fill="#a5d8f3">
+      <circle cx="96" cy="609" r="24" fill="#243c51"/>
+      <text x="96" y="619">1</text>
+      <circle cx="96" cy="691" r="24" fill="#243c51"/>
+      <text x="96" y="701">2</text>
+      <circle cx="96" cy="773" r="24" fill="#243c51"/>
+      <text x="96" y="783">3</text>
     </g>
-    <g text-anchor="middle" font-size="38" fill="#f5f8fc">
-      <text x="69" y="340">1</text>
-      <text x="69" y="431">2</text>
-      <text x="69" y="522">3</text>
-      <text x="69" y="613">4</text>
-      <text x="69" y="687">5</text>
-    </g>
-    <g font-size="53" stroke-width="1.1" stroke-linejoin="round">
-      <text x="116" y="346" stroke="#f5f8fc">入れる</text>
-      <text x="116" y="437" fill="#79adff" stroke="#79adff">青を置く</text>
-      <text x="116" y="528" fill="#79e38c" stroke="#79e38c">緑を置く</text>
-      <text x="116" y="619" fill="#ffb04e" stroke="#ffb04e">反映する</text>
-      <text x="116" y="692" stroke="#f5f8fc">次から</text>
-    </g>
-    <g font-size="38">
-      <text id="step-1"><tspan x="367" y="317">テンプレートを取り出した状態で、インスペクターで</tspan><tspan x="367" y="359">このアイテムをテンプレートの root の直下に置く</tspan></text>
-      <text id="step-2"><tspan x="367" y="408">青い円盤を掴んで、床の基準にする場所へ動かす。</tspan><tspan x="367" y="450">白い矢印の向きが、取り出したときの正面になる</tspan></text>
-      <text id="step-3"><tspan x="367" y="499">緑の円盤を掴んで、参加者が出現する場所へ動かす。</tspan><tspan x="367" y="541">白い矢印の向きが、出現したときの向きになる</tspan></text>
-      <text id="step-4"><tspan x="367" y="590">円盤から手を離してから、オレンジの立方体を押す。テンプレートが</tspan><tspan x="367" y="632">青に合わせて動き、スポーンが緑に移る。最後にテンプレートを保存する</tspan></text>
-      <text id="step-5" x="367" y="687">保存したテンプレートを取り出すと、自動で同じ配置とスポーンになる</text>
+    <g font-size="39">
+      <text x="145" y="623">インスペクターで、本体をテンプレートの root 直下に置く</text>
+      <text x="145" y="705">円盤を個別に掴んで移動し、白い矢印を正面に向ける</text>
+      <text x="145" y="787">円盤を離して「反映」を押し、テンプレートを保存する</text>
     </g>
   </g>
 
-  <g id="restore">
-    <rect x="42" y="713" width="1516" height="185" rx="12" fill="#243342" stroke="#46596b" stroke-width="2"/>
-    <path d="M71 752H96Q109 752 109 764Q109 776 97 776H83 M85 741L72 752L85 763"
-          fill="none" stroke="#bfcede" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="135" y="775" font-size="52" stroke="#f5f8fc" stroke-width="0.8">元に戻すとき</text>
-    <g font-size="36">
-      <circle cx="80" cy="816" r="4" fill="#b5c5d5"/>
-      <text x="102" y="829">テンプレートを収納すると、スポーンは元の位置に戻る</text>
-      <circle cx="80" cy="859" r="4" fill="#b5c5d5"/>
-      <text x="102" y="872">スポーンを動かさないときは、緑の円盤（Spawn marker）を無効にしてから反映する</text>
-    </g>
-  </g>
-
-  <g id="caution" transform="translate(0 14)">
-    <path d="M71 913L92 950H50Z" fill="none" stroke="#ffc478" stroke-width="4" stroke-linejoin="round"/>
-    <path d="M71 925V935" stroke="#ffc478" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="71" cy="942" r="2.5" fill="#ffc478"/>
-    <text x="116" y="952" font-size="52" fill="#ffe1b9" stroke="#ffe1b9" stroke-width="0.8">注意</text>
-    <path d="M270 898V971" stroke="#495968" stroke-width="2"/>
-    <g font-size="36">
-      <text x="304" y="925">TRPG base の無いワールドで押しても、何も動かない</text>
-      <text x="304" y="969">円盤の中の部品（Point・Arrow）だけを動かしても反映されない</text>
-    </g>
+  <g id="notes">
+    <rect x="72" y="831" width="1456" height="109" rx="18" fill="#1d3042"/>
+    <path d="M655 854V918" stroke="#466279" stroke-width="2"/>
+    <text x="104" y="875" font-size="34" font-weight="bold" fill="#bce7ff">本体を動かす・保存する</text>
+    <text x="104" y="915" font-size="29">この説明板を掴む</text>
+    <text x="691" y="875" font-size="32">収納すると、スポーンは元の位置と向きに戻る</text>
+    <text x="691" y="915" font-size="29" fill="#c4d6e5">スポーンを移動しない場合は、緑の Slot を無効にして反映</text>
   </g>
 </svg>
