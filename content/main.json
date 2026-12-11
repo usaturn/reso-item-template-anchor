@@ -2,6 +2,9 @@
   "schemaVersion": "1",
   "ownership": {"key": "item-reso-item-template-anchor-main"},
   "slot": {"key": "root", "name": "reso-item-template-anchor", "parent": "Root"},
+  "assets": {
+    "usage-guide-image": {"kind": "texture", "source": "../assets/usage-guide/usage-guide.png"}
+  },
   "components": [
     {"type": "FrooxEngine.ObjectRoot"}
   ],
@@ -118,6 +121,16 @@
           "HorizontalAlign": "Center", "VerticalAlign": "Middle", "ParseRichText": false
         }},
         {"key": "container-label-look", "type": "FrooxEngine.LookAtUser", "fields": {"TargetAtLocalUser": true, "AroundAxis": true, "Axis": [0, 1, 0], "Invert": true}}
+      ]
+    },
+    {
+      "slot": {"key": "usage-guide", "name": "Usage guide", "position": [0, 1.95, 0.5], "managedFields": ["position", "scale"]},
+      "components": [
+        {"key": "usage-guide-texture", "type": "FrooxEngine.StaticTexture2D", "fields": {"URL": "$asset:usage-guide-image", "Uncompressed": true}},
+        {"key": "usage-guide-mesh", "type": "FrooxEngine.QuadMesh", "fields": {"Size": [1.2, 0.75]}},
+        {"key": "usage-guide-material", "type": "FrooxEngine.UnlitMaterial", "fields": {"Texture": "$component:usage-guide-texture", "TintColor": [1, 1, 1, 1], "Sidedness": "Double"}},
+        {"key": "usage-guide-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:usage-guide-mesh", "Materials": ["$component:usage-guide-material"]}},
+        {"key": "usage-guide-look", "type": "FrooxEngine.LookAtUser", "fields": {"TargetAtLocalUser": true, "AroundAxis": true, "Axis": [0, 1, 0], "Invert": true}}
       ]
     },
     {
