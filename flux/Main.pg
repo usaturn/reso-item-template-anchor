@@ -3,9 +3,10 @@
 // original poses once so repeated applies and stowing can restore them.
 // Pressing Apply while the guide is outside the active template first moves
 // the guide into that template, keeping its world pose, and then applies.
-// Hide turns off the guide's visuals and colliders once it is applied; the
+// Hide applies once more and turns off the guide's visuals and colliders; the
 // records and the apply/restore logic keep running while it is hidden.
-// Apply on another guide shows a hidden guide in the same template again.
+// Apply on another guide shows a hidden guide in the same template again, and
+// a template holding two guides applies neither.
 module Main
 in Container: FrooxEngine.Slot element
 in BaseMarker: FrooxEngine.Slot element
@@ -165,13 +166,6 @@ where {
             };
         } else _restoreTools;
     };
-    _applyToolsOnly = impulse {
-        if _isOut and _hasTools then impulse {
-            bind _configuredWritten = (ToolsConfigured <- true).OnWritten;
-            _updateTools;
-        };
-    };
-
     _apply = impulse {
         if not IsNull<FrooxEngine.Slot>(Instance=_root) then impulse {
             if not IsNull<FrooxEngine.Slot>(Instance=_holder) then impulse {
@@ -241,16 +235,63 @@ where {
     _targetAligned = (Distance_Float3(A=GlobalTransform(Instance=_targetHolder).GlobalPosition, B=_origin) < 0.001)
         and (Distance_Float3(A=LocalDirectionToGlobal(Instance=_targetHolder, LocalDirection=_forward), B=_forward) < 0.001)
         and (Distance_Float3(A=LocalDirectionToGlobal(Instance=_targetHolder, LocalDirection=_up), B=_up) < 0.001);
-    // Another copy of this guide directly under the template would apply too.
-    _otherGuide = FindChildByName(Instance=_targetTemplate, Name="TRPG テンプレート配置ガイド", MatchSubstring=true, IgnoreCase=false, SearchDepth=0);
-    _hasOtherGuide = not IsNull<FrooxEngine.Slot>(Instance=_otherGuide)
-        and not ObjectEquals<FrooxEngine.Slot>(A=_otherGuide, B=Container);
+    // Two guides directly under one template would both record and restore
+    // the same Slots, in no fixed order. Look under the guide's own template
+    // when it is inside one, otherwise under the template it would move into,
+    // and skip the guide itself.
+    _guideNamePrefix = "TRPG テンプレート配置ガイド";
+    local _guideIndex: int;
+    local _otherGuide: FrooxEngine.Slot;
+    _guideHost = if _isOut then _root else _targetTemplate;
+    _scanGuide = GetChild(Instance=_guideHost, ChildIndex=_guideIndex);
+    _findOtherGuide = impulse {
+        _otherGuide <- _noSlot;
+        _guideIndex <- 0;
+        while _guideIndex < ChildrenCount(Instance=_guideHost) do impulse {
+            if StartsWith(Str=GetSlotName(Instance=_scanGuide), Substring=_guideNamePrefix)
+                and not ObjectEquals<FrooxEngine.Slot>(A=_scanGuide, B=Container)
+            then _otherGuide <- _scanGuide;
+            _guideIndex <- _guideIndex + 1;
+        };
+    };
+    _hasOtherGuide = not IsNull<FrooxEngine.Slot>(Instance=_otherGuide);
 
+    // Act only when this guide is the only one. Otherwise show the other
+    // guide, which may be hidden, instead. Guides before v1.4.0 have no such
+    // variable.
     _otherGuideShown = impulse { ApplyStatus <- "このテンプレートのガイドを表示しました\n持ってきたガイドは削除してください"; };
     _otherGuideKept = impulse { ApplyStatus <- "このテンプレートには別の配置ガイドがあります"; };
+    _showOtherGuide = impulse {
+        WriteDynamicValueVariable<bool>(
+            Target=_otherGuide, Path="TemplatePlacementGuide/Visible", Value=true,
+            OnSuccess=_otherGuideShown, OnNotFound=_otherGuideKept, OnFailed=_otherGuideKept
+        );
+    };
+    // On activation every guide in the template runs, so each shows the other
+    // and neither applies.
+    _activate = impulse {
+        _findOtherGuide;
+        if _hasOtherGuide then WriteDynamicValueVariable<bool>(
+            Target=_otherGuide, Path="TemplatePlacementGuide/Visible", Value=true,
+            OnSuccess=_otherGuideKept, OnNotFound=_otherGuideKept, OnFailed=_otherGuideKept
+        ) else _apply;
+    };
+    _applyToolsOnly = impulse {
+        if _isOut and _hasTools then impulse {
+            _findOtherGuide;
+            if _hasOtherGuide then _showOtherGuide
+            else impulse {
+                bind _configuredWritten = (ToolsConfigured <- true).OnWritten;
+                _updateTools;
+            };
+        };
+    };
 
     _attachAndApply = impulse {
-        if _isOut then _apply
+        if _isOut then impulse {
+            _findOtherGuide;
+            if _hasOtherGuide then _showOtherGuide else _apply;
+        }
         // A held guide is under the user's hand. Moving it would take it out
         // of the hand.
         else if not IsNull<User>(Instance=GetActiveUser(Instance=Container)) then ApplyStatus <- "ガイドから手を離してから押してください"
@@ -259,28 +300,38 @@ where {
             if _templateCount == 0 then ApplyStatus <- "取り出し中のテンプレートが見つかりません"
             else if _templateCount > 1 then ApplyStatus <- "取り出し中のテンプレートが複数あります\nインスペクターでテンプレートの直下に置いてください"
             else if not _targetAligned then ApplyStatus <- "TRPG base が移動・回転しているため反映できません"
-            // Show the guide that is already there, for instance one that was
-            // hidden. Guides before v1.4.0 have no such variable.
-            else if _hasOtherGuide then WriteDynamicValueVariable<bool>(
-                Target=_otherGuide, Path="TemplatePlacementGuide/Visible", Value=true,
-                OnSuccess=_otherGuideShown, OnNotFound=_otherGuideKept, OnFailed=_otherGuideKept
-            )
-            else SetParent(Instance=Container, NewParent=_targetTemplate, PreserveGlobalPosition=true, Next=impulse {
-                if _isOut then _apply else ApplyStatus <- "テンプレートへ移動できませんでした";
-            });
+            else impulse {
+                _findOtherGuide;
+                if _hasOtherGuide then _showOtherGuide
+                else SetParent(Instance=Container, NewParent=_targetTemplate, PreserveGlobalPosition=true, Next=impulse {
+                    if _isOut then _apply else ApplyStatus <- "テンプレートへ移動できませんでした";
+                });
+            };
         };
     };
 
-    // Hide only a guide applied in the active template. A guide hidden
-    // anywhere else could not be found and shown again.
+    // Hide only a guide inside the active template, after applying the markers
+    // where they are now, so the hidden guide keeps the placement that was
+    // shown. A guide hidden anywhere else could not be found and shown again,
+    // and a marker held while hiding would stay in the hand unseen.
+    _markerHeld = not IsNull<User>(Instance=GetActiveUser(Instance=BaseMarker))
+        or not IsNull<User>(Instance=GetActiveUser(Instance=SpawnMarker))
+        or not IsNull<User>(Instance=GetActiveUser(Instance=ToolsMarker));
     _hide = impulse {
-        if _isOut then impulse {
-            GuideVisible <- false;
-            if not (ApplyStatus == "") then ApplyStatus <- "";
-        } else ApplyStatus <- "先に「反映」を押してください";
+        if not IsNull<User>(Instance=GetActiveUser(Instance=Container)) then ApplyStatus <- "ガイドから手を離してから押してください"
+        else if not _isOut then ApplyStatus <- "先に「反映」を押してください"
+        else if _markerHeld then ApplyStatus <- "目印から手を離してから押してください"
+        else impulse {
+            _findOtherGuide;
+            if _hasOtherGuide then _showOtherGuide
+            else impulse {
+                _apply;
+                GuideVisible <- false;
+            };
+        };
     };
 
-    DynamicImpulseReceiver(Tag="Trigger.onTemplateActivated", OnTriggered=_apply);
+    DynamicImpulseReceiver(Tag="Trigger.onTemplateActivated", OnTriggered=_activate);
     _button = as<FrooxEngine.IButton>(ApplyButton);
     ButtonEvents(Button=asDrivenGlobal(_button), Pressed=_attachAndApply);
     _toolsButton = as<FrooxEngine.IButton>(ToolsButton);
