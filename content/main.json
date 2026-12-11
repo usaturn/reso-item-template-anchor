@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1",
   "ownership": {"key": "item-reso-item-template-anchor-main"},
-  "slot": {"key": "root", "name": "reso-item-template-anchor", "parent": "Root"},
+  "slot": {"key": "root", "name": "TRPG テンプレート配置ガイド v1.2.0", "parent": "Root"},
   "assets": {
     "usage-guide-image": {"kind": "texture", "source": "../assets/usage-guide/usage-guide.png"}
   },
@@ -14,41 +14,83 @@
       "slot": {"key": "base-marker", "name": "Base marker", "position": [0, 0, 0], "managedFields": []},
       "components": [
         {"key": "base-grab", "type": "FrooxEngine.Grabbable", "fields": {"ReparentOnRelease": true, "Scalable": false}},
-        {"key": "base-collider", "type": "FrooxEngine.BoxCollider", "fields": {"Size": [0.52, 0.08, 0.66], "Offset": [0, 0.04, 0.08], "CharacterCollider": false}},
-        {"key": "base-material", "type": "FrooxEngine.UnlitMaterial", "fields": {"TintColor": [0.25, 0.55, 1, 1]}}
+        {"key": "base-collider", "type": "FrooxEngine.BoxCollider", "fields": {"Size": [0.52, 0.08, 0.52], "Offset": [0, 0.04, 0], "CharacterCollider": false}},
+        {"key": "base-material", "type": "FrooxEngine.UnlitMaterial", "fields": {"TintColor": [0.41, 0.79, 1, 1]}}
       ],
       "children": [
         {
-          "slot": {"key": "base-point", "name": "Point", "position": [0, 0.01, 0]},
+          "slot": {"key": "base-point", "name": "Point", "position": [0, 0.025, 0]},
           "components": [
-            {"key": "base-point-mesh", "type": "FrooxEngine.CylinderMesh", "fields": {"Radius": 0.25, "Height": 0.02}},
-            {"key": "base-point-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:base-point-mesh", "Materials": ["$component:base-material"]}}
+            {"key": "base-point-mesh", "type": "FrooxEngine.CylinderMesh", "fields": {"Radius": 0.25, "Height": 0.05, "Sides": 48}},
+            {"key": "base-point-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:base-point-mesh", "Materials": ["$component:housing-material"]}}
           ]
         },
         {
-          "slot": {"key": "base-arrow", "name": "Arrow", "position": [0, 0.04, 0.19], "rotation": [0.7071068, 0, 0, 0.7071068], "scale": [1, 1, 0.2]},
+          "slot": {"key": "base-rim", "name": "Blue rim", "position": [0, 0.053, 0]},
           "components": [
-            {"key": "base-arrow-mesh", "type": "FrooxEngine.ConeMesh", "fields": {"Height": 0.38, "RadiusBase": 0.09, "RadiusTop": 0}},
+            {"key": "base-rim-mesh", "type": "FrooxEngine.CylinderMesh", "fields": {"Radius": 0.237, "Height": 0.012, "Sides": 48}},
+            {"key": "base-rim-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:base-rim-mesh", "Materials": ["$component:base-material"]}}
+          ]
+        },
+        {
+          "slot": {"key": "base-face", "name": "Inset face", "position": [0, 0.059, 0]},
+          "components": [
+            {"key": "base-face-mesh", "type": "FrooxEngine.CylinderMesh", "fields": {"Radius": 0.204, "Height": 0.01, "Sides": 48}},
+            {"key": "base-face-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:base-face-mesh", "Materials": ["$component:housing-material"]}}
+          ]
+        },
+        {
+          "slot": {"key": "base-arrow", "name": "Arrow", "position": [0, 0.068, 0.072], "rotation": [0.7071068, 0, 0, 0.7071068], "scale": [1, 1, 0.09]},
+          "components": [
+            {"key": "base-arrow-mesh", "type": "FrooxEngine.ConeMesh", "fields": {"Height": 0.18, "RadiusBase": 0.094, "RadiusTop": 0}},
             {"key": "base-arrow-material", "type": "FrooxEngine.UnlitMaterial", "fields": {"TintColor": [1, 1, 1, 1]}},
             {"key": "base-arrow-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:base-arrow-mesh", "Materials": ["$component:base-arrow-material"]}}
           ]
         },
         {
-          "slot": {"key": "apply-button", "name": "Apply button", "position": [0.40, 0.09, 0]},
+          "slot": {"key": "base-arrow-stem", "name": "Arrow stem", "position": [0, 0.068, -0.048]},
+          "components": [
+            {"key": "base-arrow-stem-mesh", "type": "FrooxEngine.BoxMesh", "fields": {"Size": [0.066, 0.009, 0.116]}},
+            {"key": "base-arrow-stem-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:base-arrow-stem-mesh", "Materials": ["$component:base-arrow-material"]}}
+          ]
+        },
+        {
+          "slot": {"key": "apply-button", "name": "Apply button", "position": [0.43, 0.072, 0]},
           "components": [
             {"key": "apply-touch", "type": "FrooxEngine.TouchButton"},
-            {"key": "apply-collider", "type": "FrooxEngine.BoxCollider", "fields": {"Size": [0.18, 0.18, 0.18]}},
-            {"key": "apply-mesh", "type": "FrooxEngine.BoxMesh", "fields": {"Size": [0.18, 0.18, 0.18]}},
-            {"key": "apply-material", "type": "FrooxEngine.UnlitMaterial", "fields": {"TintColor": [1, 0.6, 0.1, 1]}},
+            {"key": "apply-collider", "type": "FrooxEngine.BoxCollider", "fields": {"Size": [0.19, 0.12, 0.16], "CharacterCollider": false}},
+            {"key": "apply-mesh", "type": "FrooxEngine.BoxMesh", "fields": {"Size": [0.19, 0.075, 0.16]}},
+            {"key": "apply-material", "type": "FrooxEngine.UnlitMaterial", "fields": {"TintColor": [1, 0.76, 0.43, 1]}},
             {"key": "apply-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:apply-mesh", "Materials": ["$component:apply-material"]}}
           ],
           "children": [
             {
-              "slot": {"key": "apply-label", "name": "Label", "position": [0, 0.16, 0], "managedFields": ["position", "scale"]},
+              "slot": {"key": "apply-housing", "name": "Button housing", "position": [0, -0.045, 0]},
+              "components": [
+                {"key": "apply-housing-mesh", "type": "FrooxEngine.BoxMesh", "fields": {"Size": [0.24, 0.054, 0.21]}},
+                {"key": "apply-housing-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:apply-housing-mesh", "Materials": ["$component:housing-material"]}}
+              ]
+            },
+            {
+              "slot": {"key": "apply-check-short", "name": "Check mark short stroke", "position": [-0.032, 0.041, -0.017], "rotation": [0, 0.369, 0, 0.9294]},
+              "components": [
+                {"key": "apply-check-short-mesh", "type": "FrooxEngine.BoxMesh", "fields": {"Size": [0.058, 0.008, 0.015]}},
+                {"key": "apply-check-short-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:apply-check-short-mesh", "Materials": ["$component:housing-material"]}}
+              ]
+            },
+            {
+              "slot": {"key": "apply-check-long", "name": "Check mark long stroke", "position": [0.02, 0.042, -0.001], "rotation": [0, -0.376, 0, 0.9266]},
+              "components": [
+                {"key": "apply-check-long-mesh", "type": "FrooxEngine.BoxMesh", "fields": {"Size": [0.104, 0.008, 0.015]}},
+                {"key": "apply-check-long-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:apply-check-long-mesh", "Materials": ["$component:housing-material"]}}
+              ]
+            },
+            {
+              "slot": {"key": "apply-label", "name": "Label", "position": [0, 0.17, 0], "managedFields": ["position", "scale"]},
               "components": [
                 {"key": "apply-label-text", "type": "FrooxEngine.TextRenderer", "fields": {
                   "Font": "$component:label-font", "Materials": ["$component:label-text-material"],
-                  "Text": "反映｜目印を離してから左クリック", "Size": 0.35, "Color": [1, 1, 1, 1],
+                  "Text": "反映", "Size": 0.46, "Color": [1, 0.84, 0.62, 1],
                   "HorizontalAlign": "Center", "VerticalAlign": "Middle", "ParseRichText": false
                 }},
                 {"key": "apply-label-look", "type": "FrooxEngine.LookAtUser", "fields": {"TargetAtLocalUser": true, "AroundAxis": true, "Axis": [0, 1, 0], "Invert": true}}
@@ -57,11 +99,11 @@
           ]
         },
         {
-          "slot": {"key": "base-label", "name": "Label", "position": [0, 0.6, 0], "managedFields": ["position", "scale"]},
+          "slot": {"key": "base-label", "name": "Label", "position": [0, 0.33, 0], "managedFields": ["position", "scale"]},
           "components": [
             {"key": "base-label-text", "type": "FrooxEngine.TextRenderer", "fields": {
               "Font": "$component:label-font", "Materials": ["$component:label-text-material"],
-              "Text": "基準｜床の基準点と正面\n右ボタンで掴んで移動", "Size": 0.35, "Color": [1, 1, 1, 1],
+              "Text": "配置基準", "Size": 0.58, "Color": [0.64, 0.87, 1, 1],
               "HorizontalAlign": "Center", "VerticalAlign": "Middle", "ParseRichText": false
             }},
             {"key": "base-label-look", "type": "FrooxEngine.LookAtUser", "fields": {"TargetAtLocalUser": true, "AroundAxis": true, "Axis": [0, 1, 0], "Invert": true}}
@@ -73,36 +115,154 @@
       "slot": {"key": "spawn-marker", "name": "Spawn marker", "position": [0, 0, 1], "managedFields": []},
       "components": [
         {"key": "spawn-grab", "type": "FrooxEngine.Grabbable", "fields": {"ReparentOnRelease": true, "Scalable": false}},
-        {"key": "spawn-collider", "type": "FrooxEngine.BoxCollider", "fields": {"Size": [0.52, 0.08, 0.66], "Offset": [0, 0.04, 0.08], "CharacterCollider": false}},
-        {"key": "spawn-material", "type": "FrooxEngine.UnlitMaterial", "fields": {"TintColor": [0.3, 0.85, 0.4, 1]}}
+        {"key": "spawn-collider", "type": "FrooxEngine.BoxCollider", "fields": {"Size": [0.52, 0.08, 0.52], "Offset": [0, 0.04, 0], "CharacterCollider": false}},
+        {"key": "spawn-material", "type": "FrooxEngine.UnlitMaterial", "fields": {"TintColor": [0.41, 0.93, 0.75, 1]}}
       ],
       "children": [
         {
-          "slot": {"key": "spawn-point", "name": "Point", "position": [0, 0.01, 0]},
+          "slot": {"key": "spawn-point", "name": "Point", "position": [0, 0.025, 0]},
           "components": [
-            {"key": "spawn-point-mesh", "type": "FrooxEngine.CylinderMesh", "fields": {"Radius": 0.25, "Height": 0.02}},
-            {"key": "spawn-point-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:spawn-point-mesh", "Materials": ["$component:spawn-material"]}}
+            {"key": "spawn-point-mesh", "type": "FrooxEngine.CylinderMesh", "fields": {"Radius": 0.25, "Height": 0.05, "Sides": 48}},
+            {"key": "spawn-point-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:spawn-point-mesh", "Materials": ["$component:housing-material"]}}
           ]
         },
         {
-          "slot": {"key": "spawn-arrow", "name": "Arrow", "position": [0, 0.04, 0.19], "rotation": [0.7071068, 0, 0, 0.7071068], "scale": [1, 1, 0.2]},
+          "slot": {"key": "spawn-rim", "name": "Green rim", "position": [0, 0.053, 0]},
           "components": [
-            {"key": "spawn-arrow-mesh", "type": "FrooxEngine.ConeMesh", "fields": {"Height": 0.38, "RadiusBase": 0.09, "RadiusTop": 0}},
+            {"key": "spawn-rim-mesh", "type": "FrooxEngine.CylinderMesh", "fields": {"Radius": 0.237, "Height": 0.012, "Sides": 48}},
+            {"key": "spawn-rim-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:spawn-rim-mesh", "Materials": ["$component:spawn-material"]}}
+          ]
+        },
+        {
+          "slot": {"key": "spawn-face", "name": "Inset face", "position": [0, 0.059, 0]},
+          "components": [
+            {"key": "spawn-face-mesh", "type": "FrooxEngine.CylinderMesh", "fields": {"Radius": 0.204, "Height": 0.01, "Sides": 48}},
+            {"key": "spawn-face-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:spawn-face-mesh", "Materials": ["$component:housing-material"]}}
+          ]
+        },
+        {
+          "slot": {"key": "spawn-arrow", "name": "Arrow", "position": [0, 0.068, 0.072], "rotation": [0.7071068, 0, 0, 0.7071068], "scale": [1, 1, 0.09]},
+          "components": [
+            {"key": "spawn-arrow-mesh", "type": "FrooxEngine.ConeMesh", "fields": {"Height": 0.18, "RadiusBase": 0.094, "RadiusTop": 0}},
             {"key": "spawn-arrow-material", "type": "FrooxEngine.UnlitMaterial", "fields": {"TintColor": [1, 1, 1, 1]}},
             {"key": "spawn-arrow-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:spawn-arrow-mesh", "Materials": ["$component:spawn-arrow-material"]}}
           ]
         },
         {
-          "slot": {"key": "spawn-label", "name": "Label", "position": [0, 0.6, 0], "managedFields": ["position", "scale"]},
+          "slot": {"key": "spawn-arrow-stem", "name": "Arrow stem", "position": [0, 0.068, -0.048]},
+          "components": [
+            {"key": "spawn-arrow-stem-mesh", "type": "FrooxEngine.BoxMesh", "fields": {"Size": [0.066, 0.009, 0.116]}},
+            {"key": "spawn-arrow-stem-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:spawn-arrow-stem-mesh", "Materials": ["$component:spawn-arrow-material"]}}
+          ]
+        },
+        {
+          "slot": {"key": "spawn-label", "name": "Label", "position": [0, 0.33, 0], "managedFields": ["position", "scale"]},
           "components": [
             {"key": "spawn-label-text", "type": "FrooxEngine.TextRenderer", "fields": {
               "Font": "$component:label-font", "Materials": ["$component:label-text-material"],
-              "Text": "スポーン｜出現位置と向き\n右ボタンで掴んで移動", "Size": 0.35, "Color": [1, 1, 1, 1],
+              "Text": "スポーン", "Size": 0.58, "Color": [0.64, 0.96, 0.85, 1],
               "HorizontalAlign": "Center", "VerticalAlign": "Middle", "ParseRichText": false
             }},
             {"key": "spawn-label-look", "type": "FrooxEngine.LookAtUser", "fields": {"TargetAtLocalUser": true, "AroundAxis": true, "Axis": [0, 1, 0], "Invert": true}}
           ]
         }
+      ]
+    },
+    {
+      "slot": {"key": "tools-marker", "name": "TRPG tools marker", "position": [-0.91, 0, 0.32], "managedFields": []},
+      "components": [
+        {"key": "tools-grab", "type": "FrooxEngine.Grabbable", "fields": {"ReparentOnRelease": true, "Scalable": false}},
+        {"key": "tools-collider", "type": "FrooxEngine.BoxCollider", "fields": {"Size": [0.46, 0.08, 0.46], "Offset": [0, 0.04, 0], "CharacterCollider": false}},
+        {"key": "tools-configured", "type": "[FrooxEngine]FrooxEngine.ValueField<bool>", "initialFields": {"Value": false}},
+        {"key": "tools-material", "type": "FrooxEngine.UnlitMaterial", "fields": {"TintColor": [0.76, 0.62, 1, 1]}}
+      ],
+      "children": [
+        {
+          "slot": {"key": "tools-point", "name": "Point", "position": [0, 0.025, 0]},
+          "components": [
+            {"key": "tools-point-mesh", "type": "FrooxEngine.BoxMesh", "fields": {"Size": [0.46, 0.05, 0.46]}},
+            {"key": "tools-point-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:tools-point-mesh", "Materials": ["$component:housing-material"]}}
+          ]
+        },
+        {
+          "slot": {"key": "tools-face", "name": "Inset face", "position": [0, 0.053, 0]},
+          "components": [
+            {"key": "tools-face-mesh", "type": "FrooxEngine.BoxMesh", "fields": {"Size": [0.40, 0.012, 0.40]}},
+            {"key": "tools-face-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:tools-face-mesh", "Materials": ["$component:tools-material"]}}
+          ]
+        },
+        {
+          "slot": {"key": "tools-arrow", "name": "Viewer direction", "position": [0, 0.064, 0.077], "rotation": [0.7071068, 0, 0, 0.7071068], "scale": [1, 1, 0.09]},
+          "components": [
+            {"key": "tools-arrow-mesh", "type": "FrooxEngine.ConeMesh", "fields": {"Height": 0.18, "RadiusBase": 0.094, "RadiusTop": 0}},
+            {"key": "tools-arrow-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:tools-arrow-mesh", "Materials": ["$component:base-arrow-material"]}}
+          ]
+        },
+        {
+          "slot": {"key": "tools-arrow-stem", "name": "Arrow stem", "position": [0, 0.064, -0.044]},
+          "components": [
+            {"key": "tools-arrow-stem-mesh", "type": "FrooxEngine.BoxMesh", "fields": {"Size": [0.066, 0.009, 0.116]}},
+            {"key": "tools-arrow-stem-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:tools-arrow-stem-mesh", "Materials": ["$component:base-arrow-material"]}}
+          ]
+        },
+        {
+          "slot": {"key": "tools-label", "name": "Label", "position": [0, 0.79, -0.19], "managedFields": ["position", "scale"]},
+          "components": [
+            {"key": "tools-label-text", "type": "FrooxEngine.TextRenderer", "fields": {
+              "Font": "$component:label-font", "Materials": ["$component:label-text-material"],
+              "Text": "TRPG ツールの移動先\n白い矢印をパネルを見る側へ", "Size": 0.53, "Color": [0.87, 0.78, 1, 1],
+              "HorizontalAlign": "Center", "VerticalAlign": "Middle", "ParseRichText": false
+            }},
+            {"key": "tools-label-look", "type": "FrooxEngine.LookAtUser", "fields": {"TargetAtLocalUser": true, "AroundAxis": true, "Axis": [0, 1, 0], "Invert": true}}
+          ]
+        },
+        {
+          "slot": {"key": "tools-button-stand", "name": "Button stand", "position": [0, 0.26, -0.19]},
+          "components": [
+            {"key": "tools-button-stand-mesh", "type": "FrooxEngine.BoxMesh", "fields": {"Size": [0.06, 0.46, 0.06]}},
+            {"key": "tools-button-stand-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:tools-button-stand-mesh", "Materials": ["$component:housing-material"]}}
+          ]
+        },
+        {
+          "slot": {"key": "tools-button", "name": "Move tools button", "position": [0, 0.55, -0.19], "managedFields": ["position", "scale"]},
+          "components": [
+            {"key": "tools-touch", "type": "FrooxEngine.TouchButton"},
+            {"key": "tools-button-collider", "type": "FrooxEngine.BoxCollider", "fields": {"Size": [0.49, 0.16, 0.08], "CharacterCollider": false}},
+            {"key": "tools-button-mesh", "type": "FrooxEngine.BoxMesh", "fields": {"Size": [0.49, 0.16, 0.08]}},
+            {"key": "tools-button-material", "type": "FrooxEngine.UnlitMaterial", "fields": {"TintColor": [0.39, 0.24, 0.68, 1]}},
+            {"key": "tools-button-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:tools-button-mesh", "Materials": ["$component:tools-button-material"]}},
+            {"key": "tools-button-label-look", "type": "FrooxEngine.LookAtUser", "fields": {"TargetAtLocalUser": true, "AroundAxis": true, "Axis": [0, 1, 0], "Invert": true}}
+          ],
+          "children": [
+            {
+              "slot": {"key": "tools-button-label", "name": "Label", "position": [0, 0, -0.043], "rotation": [0, 0, 0, 1], "managedFields": ["position", "rotation", "scale"]},
+              "components": [
+                {"key": "tools-button-label-text", "type": "FrooxEngine.TextRenderer", "fields": {
+                  "Font": "$component:label-font", "Materials": ["$component:label-text-material"],
+                  "Text": "ここに配置", "Size": 0.78, "Color": [1, 1, 1, 1],
+                  "HorizontalAlign": "Center", "VerticalAlign": "Middle", "ParseRichText": false
+                }}
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": {"key": "tool-record", "name": "Tool record"},
+      "components": [
+        {"key": "tool-saved-position", "type": "[FrooxEngine]FrooxEngine.ValueField<float3>"},
+        {"key": "tool-saved-rotation", "type": "[FrooxEngine]FrooxEngine.ValueField<floatQ>", "initialFields": {"Value": [0, 0, 0, 1]}},
+        {"key": "tool-saved-slot", "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Slot>"}
+      ]
+    },
+    {
+      "slot": {"key": "setter-record", "name": "Setter record"},
+      "components": [
+        {"key": "setter-saved-position", "type": "[FrooxEngine]FrooxEngine.ValueField<float3>"},
+        {"key": "setter-saved-rotation", "type": "[FrooxEngine]FrooxEngine.ValueField<floatQ>", "initialFields": {"Value": [0, 0, 0, 1]}},
+        {"key": "tools-rotations-saved", "type": "[FrooxEngine]FrooxEngine.ValueField<bool>", "initialFields": {"Value": false}},
+        {"key": "setter-saved-slot", "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Slot>"}
       ]
     },
     {
@@ -114,11 +274,11 @@
       ]
     },
     {
-      "slot": {"key": "container-label", "name": "Label", "position": [0, 0.95, 0.5], "managedFields": ["position", "scale"]},
+      "slot": {"key": "container-label", "name": "Label", "position": [0, 1.40, 0.5], "managedFields": ["position", "scale"]},
       "components": [
         {"key": "container-label-text", "type": "FrooxEngine.TextRenderer", "fields": {
           "Font": "$component:label-font", "Materials": ["$component:label-text-material"],
-          "Text": "入れ物｜2 つの目印をまとめるアイテム本体\n全体は上の板を掴んで動かす・保存する\n青と緑は 1 つずつ掴んで動かす", "Size": 0.35, "Color": [1, 1, 1, 1],
+          "Text": "全体を動かす・保存する → 上の板を掴む", "Size": 0.36, "Color": [0.78, 0.9, 0.98, 1],
           "HorizontalAlign": "Center", "VerticalAlign": "Middle", "ParseRichText": false
         }},
         {"key": "container-label-look", "type": "FrooxEngine.LookAtUser", "fields": {"TargetAtLocalUser": true, "AroundAxis": true, "Axis": [0, 1, 0], "Invert": true}}
@@ -138,6 +298,7 @@
     {
       "slot": {"key": "label-assets", "name": "Label assets"},
       "components": [
+        {"key": "housing-material", "type": "FrooxEngine.UnlitMaterial", "fields": {"TintColor": [0.07, 0.12, 0.17, 1]}},
         {"key": "label-font", "type": "FrooxEngine.FontChain", "fields": {
           "MainFont": "$component:label-font-0-asset",
           "FallbackFonts": [
