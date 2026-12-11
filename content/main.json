@@ -63,6 +63,14 @@
           ]
         }
       ]
+    },
+    {
+      "slot": {"key": "spawn-record", "name": "Spawn record"},
+      "components": [
+        {"key": "spawn-saved-position", "type": "[FrooxEngine]FrooxEngine.ValueField<float3>"},
+        {"key": "spawn-saved-rotation", "type": "[FrooxEngine]FrooxEngine.ValueField<floatQ>", "initialFields": {"Value": [0.0, 0.0, 0.0, 1.0]}},
+        {"key": "spawn-saved-slot", "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Slot>"}
+      ]
     }
   ]
 }

@@ -8,7 +8,16 @@
     {
       "name": "main",
       "source": "Main.pg",
-      "module": "Main"
+      "module": "Main",
+      "bindings": {
+        "Container": {"target": "$slot:root", "mode": "source"},
+        "BaseMarker": {"target": "$slot:base-marker", "mode": "source"},
+        "SpawnMarker": {"target": "$slot:spawn-marker", "mode": "source"},
+        "ApplyButton": {"target": "$component:apply-touch", "mode": "source"},
+        "SavedPosition": {"target": "$member:spawn-saved-position.Value", "mode": "source"},
+        "SavedRotation": {"target": "$member:spawn-saved-rotation.Value", "mode": "source"},
+        "SavedSpawn": {"target": "$member:spawn-saved-slot.Reference", "mode": "source"}
+      }
     }
   ]
 }
