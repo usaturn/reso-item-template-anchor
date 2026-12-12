@@ -26,7 +26,7 @@
     <rect x="72" y="56" width="10" height="38" rx="5" fill="#68caff"/>
     <text x="101" y="87" font-size="35" fill="#a5d8f3">TRPG base 3.0 対応</text>
     <rect x="1360" y="52" width="168" height="50" rx="25" fill="#23425b" stroke="#5c9abe" stroke-width="1.5"/>
-    <text x="1444" y="86" text-anchor="middle" font-size="31" fill="#e1f4ff">v1.4.1</text>
+    <text x="1444" y="86" text-anchor="middle" font-size="31" fill="#e1f4ff">v2.0.0</text>
     <text x="69" y="177" font-size="83" font-weight="bold">テンプレート配置ガイド</text>
   </g>
 
@@ -54,7 +54,7 @@
     <g font-size="26" fill="#d9e5ee">
       <text x="185" y="374">床の基準点と正面</text>
       <text x="555" y="374">出現位置と向き</text>
-      <text x="923" y="374">置き場所と向き</text>
+      <text x="923" y="374">青に固定した位置</text>
       <text x="1294" y="374">調整した位置を適用</text>
     </g>
   </g>
@@ -62,25 +62,22 @@
   <g id="steps">
     <text x="72" y="492" font-size="43" font-weight="bold">使い方</text>
     <path d="M225 479H1528" stroke="#31475c" stroke-width="2"/>
-    <path d="M72 562H1528M72 626H1528M72 690H1528M72 754H1528" stroke="#31475c" stroke-width="2"/>
+    <path d="M72 570H1528M72 650H1528M72 730H1528" stroke="#31475c" stroke-width="2"/>
     <g text-anchor="middle" font-size="29" font-weight="bold" fill="#a5d8f3">
       <circle cx="96" cy="530" r="24" fill="#243c51"/>
       <text x="96" y="540">1</text>
-      <circle cx="96" cy="594" r="24" fill="#243c51"/>
-      <text x="96" y="604">2</text>
-      <circle cx="96" cy="658" r="24" fill="#243c51"/>
-      <text x="96" y="668">3</text>
-      <circle cx="96" cy="722" r="24" fill="#493466"/>
-      <text x="96" y="732" fill="#decaff">4</text>
-      <circle cx="96" cy="786" r="24" fill="#34404b"/>
-      <text x="96" y="796" fill="#dbe4ec">5</text>
+      <circle cx="96" cy="610" r="24" fill="#243c51"/>
+      <text x="96" y="620">2</text>
+      <circle cx="96" cy="690" r="24" fill="#243c51"/>
+      <text x="96" y="700">3</text>
+      <circle cx="96" cy="770" r="24" fill="#34404b"/>
+      <text x="96" y="780" fill="#dbe4ec">4</text>
     </g>
     <g font-size="39">
       <text x="145" y="544">テンプレートを取り出し、インベントリから本体を出す</text>
-      <text x="145" y="608">青を下段の床、緑を出現位置に置き、白い矢印を正面に向ける</text>
-      <text x="145" y="672">目印を離して「反映」を押す（本体がテンプレートに入る）</text>
-      <text x="145" y="736" fill="#decaff">紫の矢印をパネルを見る側へ向け、「ここに配置」を押す</text>
-      <text x="145" y="800" fill="#dbe4ec">決まったら「隠す」を押す（直すときは別の本体で「反映」）</text>
+      <text x="145" y="624">青を Tool を置く床、緑を出現位置に置き、白い矢印を正面に向ける</text>
+      <text x="145" y="704">目印を離して「反映」を押す（本体がテンプレートに入る）</text>
+      <text x="145" y="784" fill="#dbe4ec">決まったら「隠す」を押す（直すときは別の本体で「反映」）</text>
     </g>
   </g>
 
@@ -90,6 +87,6 @@
     <text x="104" y="875" font-size="34" font-weight="bold" fill="#bce7ff">本体を動かす・保存する</text>
     <text x="104" y="915" font-size="29">この説明板を掴む</text>
     <text x="691" y="875" font-size="32">設定後にテンプレートを保存する</text>
-    <text x="691" y="915" font-size="29" fill="#c4d6e5">収納すると、スポーンと TRPG ツールの位置・向きが戻る</text>
+    <text x="691" y="915" font-size="29" fill="#c4d6e5">収納するとスポーンが戻る（TRPG ツールは動かさない）</text>
   </g>
 </svg>
