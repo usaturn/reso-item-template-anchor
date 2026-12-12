@@ -19,7 +19,10 @@
         "SavedSpawn": {"target": "$member:spawn-saved-slot.Reference", "mode": "source"},
         "ApplyStatus": {"target": "$member:apply-status-text.Text", "mode": "source"},
         "HideButton": {"target": "$component:hide-touch", "mode": "source"},
-        "GuideVisible": {"target": "$member:visible-driver.Value", "mode": "source"}
+        "GuideVisible": {"target": "$member:visible-driver.Value", "mode": "source"},
+        "SavedGroundPosition": {"target": "$member:ground-saved-position.Value", "mode": "source"},
+        "SavedGroundRotation": {"target": "$member:ground-saved-rotation.Value", "mode": "source"},
+        "SavedGround": {"target": "$member:ground-saved-slot.Reference", "mode": "source"}
       }
     }
   ]
