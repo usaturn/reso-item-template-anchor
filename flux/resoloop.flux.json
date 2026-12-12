@@ -27,7 +27,9 @@
         "SavedToolRotation": {"target": "$member:tool-saved-rotation.Value", "mode": "source"},
         "SavedSetterRotation": {"target": "$member:setter-saved-rotation.Value", "mode": "source"},
         "ToolsRotationsSaved": {"target": "$member:tools-rotations-saved.Value", "mode": "source"},
-        "ApplyStatus": {"target": "$member:apply-status-text.Text", "mode": "source"}
+        "ApplyStatus": {"target": "$member:apply-status-text.Text", "mode": "source"},
+        "HideButton": {"target": "$component:hide-touch", "mode": "source"},
+        "GuideVisible": {"target": "$member:visible-driver.Value", "mode": "source"}
       }
     }
   ]
