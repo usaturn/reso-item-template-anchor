@@ -4,6 +4,9 @@
 // fixed child of the base marker that shows where the standard Tool ends up,
 // so objects left in the world keep their place relative to the Tool across
 // templates.
+// When the placed template's height 0 is below the world's invisible floor
+// (Root/Ground), lower the floor to it, never raise it, and record the floor's
+// original pose once and restore it on stowing, the same as the spawn.
 // Pressing Apply while the guide is outside the active template first moves
 // the guide into that template, keeping its world pose, and then applies.
 // Hide applies once more and turns off the guide's visuals and colliders; the
@@ -21,6 +24,9 @@ in SavedSpawn: FrooxEngine.Slot mutable
 in ApplyStatus: string mutable
 in HideButton: FrooxEngine.TouchButton element
 in GuideVisible: bool mutable
+in SavedGroundPosition: float3 mutable
+in SavedGroundRotation: floatQ mutable
+in SavedGround: FrooxEngine.Slot mutable
 where {
     store _noSlot: FrooxEngine.Slot;
 
@@ -82,6 +88,40 @@ where {
         } else _restoreSpawn;
     };
 
+    // Templates are built on an invisible floor at their own height 0. After
+    // placement the root sits on the container at the world origin with only
+    // a horizontal rotation, so that height is the negated height of the base
+    // marker inside the template. Raising the floor would put people standing
+    // on it below it, so only lower it.
+    _ground = FindChildByName(Instance=RootSlot(), Name="Ground", MatchSubstring=false, IgnoreCase=false, SearchDepth=0);
+    _groundTransform = GlobalTransform(Instance=_ground);
+    _templateFloor = 0.0 - Unpack_Float3(_basePoint).Y;
+    _savedGround = Unpack_Float3(SavedGroundPosition);
+    _groundHeight = if _templateFloor < _savedGround.Y then _templateFloor else _savedGround.Y;
+    _restoreGround = impulse {
+        if not IsNull<FrooxEngine.Slot>(Instance=SavedGround) then impulse {
+            SetGlobalPositionRotation(Instance=SavedGround, Position=SavedGroundPosition, Rotation=SavedGroundRotation);
+            SavedGround <- _noSlot;
+        };
+    };
+    _moveGround = impulse {
+        SetGlobalPositionRotation(
+            Instance=_ground,
+            Position=Pack_Float3(X=_savedGround.X, Y=_groundHeight, Z=_savedGround.Z),
+            Rotation=SavedGroundRotation
+        );
+    };
+    _updateGround = impulse {
+        if not IsNull<FrooxEngine.Slot>(Instance=_ground) then impulse {
+            if IsNull<FrooxEngine.Slot>(Instance=SavedGround) then impulse {
+                bind _groundPositionWritten = (SavedGroundPosition <- _groundTransform.GlobalPosition).OnWritten;
+                bind _groundRotationWritten = (SavedGroundRotation <- _groundTransform.GlobalRotation).OnWritten;
+                bind _groundWritten = (SavedGround <- _ground).OnWritten;
+                _moveGround;
+            } else _moveGround;
+        };
+    };
+
     _apply = impulse {
         if not IsNull<FrooxEngine.Slot>(Instance=_root) then impulse {
             if not IsNull<FrooxEngine.Slot>(Instance=_holder) then impulse {
@@ -91,6 +131,7 @@ where {
                         Position=-Mul_FloatQ_Float3(A=_placementRotation, B=_basePoint),
                         Rotation=_placementRotation
                     );
+                    _updateGround;
                     _updateSpawn;
                     // A reason left by an earlier failed press, possibly saved
                     // with the template, no longer applies.
@@ -239,5 +280,9 @@ where {
     ButtonEvents(Button=asDrivenGlobal(_button), Pressed=_attachAndApply);
     _hideButton = as<FrooxEngine.IButton>(HideButton);
     ButtonEvents(Button=asDrivenGlobal(_hideButton), Pressed=_hide);
-    OnDeactivated(OnlyHost=true, Trigger=_restoreSpawn);
+    _restore = impulse {
+        _restoreSpawn;
+        _restoreGround;
+    };
+    OnDeactivated(OnlyHost=true, Trigger=_restore);
 }
