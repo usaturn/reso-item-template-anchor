@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000"
      lang="ja" font-family="IPAPGothic" fill="#f6f9fc">
-  <title>TRPG テンプレート配置ガイド v1.4.1</title>
-  <desc>テンプレートの配置、参加者の出現位置、TRPG ツールの位置と向きを設定する手順</desc>
+  <title>TRPG テンプレート配置ガイド v2.0.0</title>
+  <desc>テンプレートの配置と参加者の出現位置を設定する手順。TRPG ツールは動かさず、紫の目印がその位置を示す</desc>
   <defs>
     <linearGradient id="panel" x2="1" y2="1" gradientUnits="objectBoundingBox">
       <stop offset="0" stop-color="#142333"/>
