@@ -1,6 +1,9 @@
-// Activation and Apply place the template and its optional spawn and tools.
-// The tools button can move the TRPG controls independently. Record the
-// original poses once so repeated applies and stowing can restore them.
+// Activation and Apply place the template and its optional spawn. Record the
+// spawn's original pose once so repeated applies and stowing can restore it.
+// The guide never moves the TRPG base Tool or Setter: the purple marker is a
+// fixed child of the base marker that shows where the standard Tool ends up,
+// so objects left in the world keep their place relative to the Tool across
+// templates.
 // Pressing Apply while the guide is outside the active template first moves
 // the guide into that template, keeping its world pose, and then applies.
 // Hide applies once more and turns off the guide's visuals and colliders; the
@@ -15,16 +18,6 @@ in ApplyButton: FrooxEngine.TouchButton element
 in SavedPosition: float3 mutable
 in SavedRotation: floatQ mutable
 in SavedSpawn: FrooxEngine.Slot mutable
-in ToolsMarker: FrooxEngine.Slot element
-in ToolsButton: FrooxEngine.TouchButton element
-in ToolsConfigured: bool mutable
-in SavedTool: FrooxEngine.Slot mutable
-in SavedSetter: FrooxEngine.Slot mutable
-in SavedToolPosition: float3 mutable
-in SavedSetterPosition: float3 mutable
-in SavedToolRotation: floatQ mutable
-in SavedSetterRotation: floatQ mutable
-in ToolsRotationsSaved: bool mutable
 in ApplyStatus: string mutable
 in HideButton: FrooxEngine.TouchButton element
 in GuideVisible: bool mutable
@@ -89,86 +82,6 @@ where {
         } else _restoreSpawn;
     };
 
-    // Resolve Tool from the Setter that owns this active template. Several
-    // same-named TRPG base Slots can exist in the world.
-    _setter = GetParentSlot(Instance=_holder);
-    _trpgBase = GetParentSlot(Instance=_setter);
-    _tool = FindChildByName(Instance=_trpgBase, Name="Tool", MatchSubstring=false, IgnoreCase=false, SearchDepth=0);
-    _hasTools = (GetSlotName(Instance=_setter) == "TRPG Template Setter")
-        and StartsWith(Str=GetSlotName(Instance=_trpgBase), Substring=_trpgBasePrefix)
-        and not IsNull<FrooxEngine.Slot>(Instance=_tool)
-        and ObjectEquals<FrooxEngine.Slot>(A=GetParentSlot(Instance=_tool), B=_trpgBase);
-
-    // The white arrow points toward the viewer of the UIX panels. Their
-    // front is local -Z, so the Tool Slot's +Z must point the other way.
-    // Rotate the whole arrangement from its saved pose in the common parent.
-    _toolsLocalPoint = GlobalPointToLocal(Instance=_trpgBase, GlobalPoint=GlobalTransform(Instance=ToolsMarker).GlobalPosition);
-    _markerFacing = Unpack_Float3(GlobalDirectionToLocal(
-        Instance=_trpgBase,
-        GlobalDirection=LocalDirectionToGlobal(Instance=ToolsMarker, LocalDirection=-_forward)
-    ));
-    _markerHeading = Pack_Float3(X=_markerFacing.X, Y=0.0, Z=_markerFacing.Z);
-    _savedFacing = Unpack_Float3(Mul_FloatQ_Float3(A=SavedToolRotation, B=_forward));
-    _savedHeading = Pack_Float3(X=_savedFacing.X, Y=0.0, Z=_savedFacing.Z);
-    _toolsYaw = if Distance_Float3(A=_markerHeading, B=_origin) > 0.001
-        and Distance_Float3(A=_savedHeading, B=_origin) > 0.001
-    then LookRotation_floatQ(Forward=_markerHeading, Up=_up)
-        * InverseRotation_floatQ(Q=LookRotation_floatQ(Forward=_savedHeading, Up=_up))
-    else LookRotation_floatQ(Forward=_forward, Up=_up);
-    _toolsMatchRecord = ObjectEquals<FrooxEngine.Slot>(A=SavedSetter, B=_setter)
-        and ObjectEquals<FrooxEngine.Slot>(A=SavedTool, B=_tool);
-    _applyToolsPose = impulse {
-        SetLocalPositionRotation(Instance=SavedTool, Position=_toolsLocalPoint, Rotation=_toolsYaw * SavedToolRotation);
-        SetLocalPositionRotation(
-            Instance=SavedSetter,
-            Position=_toolsLocalPoint + Mul_FloatQ_Float3(A=_toolsYaw, B=SavedSetterPosition - SavedToolPosition),
-            Rotation=_toolsYaw * SavedSetterRotation
-        );
-    };
-    // v1.1 recorded the original positions but left both rotations alone.
-    _moveTools = if ToolsRotationsSaved then _applyToolsPose else impulse {
-        bind _toolRotationWritten = (SavedToolRotation <- LocalTransform(Instance=SavedTool).LocalRotation).OnWritten;
-        bind _setterRotationWritten = (SavedSetterRotation <- LocalTransform(Instance=SavedSetter).LocalRotation).OnWritten;
-        bind _rotationsRecorded = (ToolsRotationsSaved <- true).OnWritten;
-        _applyToolsPose;
-    };
-    _restoreTools = impulse {
-        // The template may already be in storage. Use the saved targets and
-        // verify that the two Slots still belong to the same control group.
-        if not IsNull<FrooxEngine.Slot>(Instance=SavedSetter) then impulse {
-            if not IsNull<FrooxEngine.Slot>(Instance=SavedTool)
-                and (GetSlotName(Instance=SavedTool) == "Tool")
-                and (GetSlotName(Instance=SavedSetter) == "TRPG Template Setter")
-                and StartsWith(Str=GetSlotName(Instance=GetParentSlot(Instance=SavedSetter)), Substring=_trpgBasePrefix)
-                and ObjectEquals<FrooxEngine.Slot>(A=GetParentSlot(Instance=SavedTool), B=GetParentSlot(Instance=SavedSetter))
-            then impulse {
-                if ToolsRotationsSaved then impulse {
-                    SetLocalPositionRotation(Instance=SavedTool, Position=SavedToolPosition, Rotation=SavedToolRotation);
-                    SetLocalPositionRotation(Instance=SavedSetter, Position=SavedSetterPosition, Rotation=SavedSetterRotation);
-                } else impulse {
-                    SetLocalPosition(Instance=SavedTool, Position=SavedToolPosition);
-                    SetLocalPosition(Instance=SavedSetter, Position=SavedSetterPosition);
-                };
-            };
-            SavedSetter <- _noSlot;
-            SavedTool <- _noSlot;
-            ToolsRotationsSaved <- false;
-        };
-    };
-    _updateTools = impulse {
-        if ToolsConfigured and GetSlotActiveSelf(Instance=ToolsMarker) then impulse {
-            if _hasTools then impulse {
-                if IsNull<FrooxEngine.Slot>(Instance=SavedSetter) then impulse {
-                    bind _toolPositionWritten = (SavedToolPosition <- LocalTransform(Instance=_tool).LocalPosition).OnWritten;
-                    bind _setterPositionWritten = (SavedSetterPosition <- LocalTransform(Instance=_setter).LocalPosition).OnWritten;
-                    bind _rotationRecordReset = (ToolsRotationsSaved <- false).OnWritten;
-                    bind _toolWritten = (SavedTool <- _tool).OnWritten;
-                    bind _setterWritten = (SavedSetter <- _setter).OnWritten;
-                    _moveTools;
-                } else if _toolsMatchRecord then _moveTools;
-            };
-        } else _restoreTools;
-    };
     _apply = impulse {
         if not IsNull<FrooxEngine.Slot>(Instance=_root) then impulse {
             if not IsNull<FrooxEngine.Slot>(Instance=_holder) then impulse {
@@ -179,7 +92,6 @@ where {
                         Rotation=_placementRotation
                     );
                     _updateSpawn;
-                    _updateTools;
                     // A reason left by an earlier failed press, possibly saved
                     // with the template, no longer applies.
                     if not (ApplyStatus == "") then ApplyStatus <- "";
@@ -279,17 +191,6 @@ where {
             OnSuccess=_otherGuideKept, OnNotFound=_otherGuideKept, OnFailed=_otherGuideKept
         ) else _apply;
     };
-    _applyToolsOnly = impulse {
-        if _isOut and _hasTools then impulse {
-            _findOtherGuide;
-            if _hasOtherGuide then _showOtherGuide
-            else impulse {
-                bind _configuredWritten = (ToolsConfigured <- true).OnWritten;
-                _updateTools;
-            };
-        };
-    };
-
     _attachAndApply = impulse {
         if _isOut then impulse {
             _findOtherGuide;
@@ -318,8 +219,7 @@ where {
     // shown. A guide hidden anywhere else could not be found and shown again,
     // and a marker held while hiding would stay in the hand unseen.
     _markerHeld = not IsNull<User>(Instance=GetActiveUser(Instance=BaseMarker))
-        or not IsNull<User>(Instance=GetActiveUser(Instance=SpawnMarker))
-        or not IsNull<User>(Instance=GetActiveUser(Instance=ToolsMarker));
+        or not IsNull<User>(Instance=GetActiveUser(Instance=SpawnMarker));
     _hide = impulse {
         if not IsNull<User>(Instance=GetActiveUser(Instance=Container)) then ApplyStatus <- "ガイドから手を離してから押してください"
         else if not _isOut then ApplyStatus <- "先に「反映」を押してください"
@@ -337,12 +237,7 @@ where {
     DynamicImpulseReceiver(Tag="Trigger.onTemplateActivated", OnTriggered=_activate);
     _button = as<FrooxEngine.IButton>(ApplyButton);
     ButtonEvents(Button=asDrivenGlobal(_button), Pressed=_attachAndApply);
-    _toolsButton = as<FrooxEngine.IButton>(ToolsButton);
-    ButtonEvents(Button=asDrivenGlobal(_toolsButton), Pressed=_applyToolsOnly);
     _hideButton = as<FrooxEngine.IButton>(HideButton);
     ButtonEvents(Button=asDrivenGlobal(_hideButton), Pressed=_hide);
-    OnDeactivated(OnlyHost=true, Trigger=impulse {
-        _restoreSpawn;
-        _restoreTools;
-    });
+    OnDeactivated(OnlyHost=true, Trigger=_restoreSpawn);
 }
