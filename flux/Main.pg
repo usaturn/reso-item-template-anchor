@@ -5,8 +5,9 @@
 // so objects left in the world keep their place relative to the Tool across
 // templates.
 // When the placed template's height 0 is below the world's invisible floor
-// (Root/Ground), lower the floor to it, never raise it, and record the floor's
-// original pose once and restore it on stowing, the same as the spawn.
+// (Root/Ground), lower the floor to it, never above the floor's recorded
+// original height, and record that original pose once and restore it on
+// stowing, the same as the spawn.
 // Pressing Apply while the guide is outside the active template first moves
 // the guide into that template, keeping its world pose, and then applies.
 // Hide applies once more and turns off the guide's visuals and colliders; the
@@ -91,8 +92,10 @@ where {
     // Templates are built on an invisible floor at their own height 0. After
     // placement the root sits on the container at the world origin with only
     // a horizontal rotation, so that height is the negated height of the base
-    // marker inside the template. Raising the floor would put people standing
-    // on it below it, so only lower it.
+    // marker inside the template. Raising the floor above its recorded original
+    // height would put people standing on it below it, so take the lower of
+    // the two. Compare with the record, not the current height, so a later
+    // Apply can bring a lowered floor back up to the original.
     _ground = FindChildByName(Instance=RootSlot(), Name="Ground", MatchSubstring=false, IgnoreCase=false, SearchDepth=0);
     _groundTransform = GlobalTransform(Instance=_ground);
     _templateFloor = 0.0 - Unpack_Float3(_basePoint).Y;
