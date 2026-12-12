@@ -60,6 +60,9 @@ where {
     _spawn = FindChildByName(Instance=RootSlot(), Name="SpawnArea", MatchSubstring=false, IgnoreCase=false, SearchDepth=0);
     _spawnTransform = GlobalTransform(Instance=_spawn);
     _spawnForward = Unpack_Float3(LocalDirectionToGlobal(Instance=SpawnMarker, LocalDirection=_forward));
+    // The default SpawnArea sits 1 cm above the floor. Placing it exactly on
+    // the marker's floor point makes its white circle flicker against the floor.
+    _spawnLift = Pack_Float3(X=0.0, Y=0.01, Z=0.0);
     _restoreSpawn = impulse {
         if not IsNull<FrooxEngine.Slot>(Instance=SavedSpawn) then impulse {
             SetGlobalPositionRotation(Instance=SavedSpawn, Position=SavedPosition, Rotation=SavedRotation);
@@ -69,7 +72,7 @@ where {
     _moveSpawn = impulse {
         SetGlobalPositionRotation(
             Instance=_spawn,
-            Position=GlobalTransform(Instance=SpawnMarker).GlobalPosition,
+            Position=GlobalTransform(Instance=SpawnMarker).GlobalPosition + _spawnLift,
             Rotation=LookRotation_floatQ(Forward=Pack_Float3(X=_spawnForward.X, Y=0.0, Z=_spawnForward.Z), Up=_up)
         );
     };
