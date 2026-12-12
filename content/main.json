@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1",
   "ownership": {"key": "item-reso-item-template-anchor-main"},
-  "slot": {"key": "root", "name": "TRPG テンプレート配置ガイド v1.4.0", "parent": "Root"},
+  "slot": {"key": "root", "name": "TRPG テンプレート配置ガイド v1.4.1", "parent": "Root"},
   "assets": {
     "usage-guide-image": {"kind": "texture", "source": "../assets/usage-guide/usage-guide.png"}
   },

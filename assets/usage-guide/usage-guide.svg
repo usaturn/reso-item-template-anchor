@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000"
      lang="ja" font-family="IPAPGothic" fill="#f6f9fc">
-  <title>TRPG テンプレート配置ガイド v1.4.0</title>
+  <title>TRPG テンプレート配置ガイド v1.4.1</title>
   <desc>テンプレートの配置、参加者の出現位置、TRPG ツールの位置と向きを設定する手順</desc>
   <defs>
     <linearGradient id="panel" x2="1" y2="1" gradientUnits="objectBoundingBox">
@@ -26,7 +26,7 @@
     <rect x="72" y="56" width="10" height="38" rx="5" fill="#68caff"/>
     <text x="101" y="87" font-size="35" fill="#a5d8f3">TRPG base 3.0 対応</text>
     <rect x="1360" y="52" width="168" height="50" rx="25" fill="#23425b" stroke="#5c9abe" stroke-width="1.5"/>
-    <text x="1444" y="86" text-anchor="middle" font-size="31" fill="#e1f4ff">v1.4.0</text>
+    <text x="1444" y="86" text-anchor="middle" font-size="31" fill="#e1f4ff">v1.4.1</text>
     <text x="69" y="177" font-size="83" font-weight="bold">テンプレート配置ガイド</text>
   </g>
 
